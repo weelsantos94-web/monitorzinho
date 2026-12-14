@@ -166,6 +166,27 @@ function Estado-Musica {
     return $estado
 }
 
+
+function Comando-ViaWinRt([string]$Comando) {
+    if (-not (Inicializar-WinRt)) { return $false }
+    try {
+        $gerenciador = Aguardar-WinRt (
+            [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()
+        ) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+        $sessao = $null
+        foreach ($candidata in $gerenciador.GetSessions()) {
+            if ($candidata.SourceAppUserModelId -match 'spotify') { $sessao = $candidata; break }
+        }
+        if ($null -eq $sessao) { return $false }
+        $operacao = $null
+        if ($Comando -eq 'play') { $operacao = $sessao.TryTogglePlayPauseAsync() }
+        elseif ($Comando -eq 'proxima') { $operacao = $sessao.TrySkipNextAsync() }
+        elseif ($Comando -eq 'anterior') { $operacao = $sessao.TrySkipPreviousAsync() }
+        else { return $false }
+        return [bool](Aguardar-WinRt $operacao ([bool]))
+    } catch { return $false }
+}
+
 function Executar-Comando([string]$Comando) {
     $codigos = @{
         'play'     = 0xB3
@@ -180,7 +201,9 @@ function Executar-Comando([string]$Comando) {
         return @{ ok = $false; mensagem = 'Spotify nao esta aberto' }
     }
     try {
-        Apertar-TeclaMidia $codigos[$Comando]
+        if (-not (Comando-ViaWinRt $Comando)) {
+            Apertar-TeclaMidia $codigos[$Comando]
+        }
     } catch {
         return @{ ok = $false; mensagem = 'falha ao enviar a tecla de midia' }
     }
