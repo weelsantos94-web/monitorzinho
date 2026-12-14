@@ -1,7 +1,6 @@
 {
-  "versao": "9.7",
+  "versao": "9.8",
   "arquivos": [
-    "descanso.html",
-    "servidor.ps1"
+    "descanso.html"
   ]
 }

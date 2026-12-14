@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Monitorzinho</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Barlow+Condensed:wght@200;300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Inter:wght@300;400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;color:#fff;font-family:Montserrat,'Segoe UI',Roboto,Arial,sans-serif}
@@ -24,7 +24,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 @-webkit-keyframes gota{0%{opacity:0;-webkit-transform:translateY(-2px)}40%{opacity:1}100%{opacity:0;-webkit-transform:translateY(5px)}}
 @keyframes gota{0%{opacity:0;transform:translateY(-2px)}40%{opacity:1}100%{opacity:0;transform:translateY(5px)}}
 #relogio{position:absolute;left:32px;bottom:26px;text-shadow:0 3px 18px rgba(0,0,0,.65)}
-#hora{font-family:'Barlow Condensed',Montserrat,sans-serif;font-size:168px;font-weight:200;line-height:.92;letter-spacing:1px;text-shadow:0 4px 26px rgba(0,0,0,.5),0 1px 6px rgba(0,0,0,.45);-webkit-transform:scaleY(1.22);transform:scaleY(1.22);-webkit-transform-origin:left bottom;transform-origin:left bottom}
+#hora{font-family:Inter,Montserrat,sans-serif;font-size:190px;font-weight:300;line-height:.92;letter-spacing:-8px;text-shadow:0 4px 26px rgba(0,0,0,.5),0 1px 6px rgba(0,0,0,.45);-webkit-transform:scaleY(1.38);transform:scaleY(1.38);-webkit-transform-origin:left bottom;transform-origin:left bottom}
 #data{font-size:14px;letter-spacing:3px;text-transform:uppercase;margin-top:10px;color:rgba(255,255,255,.92)}
 #cartoes{position:absolute;right:24px;bottom:24px;width:44%;max-width:560px}
 .cartao{background:rgba(18,22,30,.48);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 18px;margin-top:12px}
@@ -68,7 +68,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.7 alpha</div><div>🏠</div><div>📷</div><div>🎵</div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.8 alpha</div><div>🏠</div><div>📷</div><div>🎵</div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
