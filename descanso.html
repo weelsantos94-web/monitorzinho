@@ -29,11 +29,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 #cartoes{position:absolute;right:24px;bottom:24px;width:44%;max-width:560px}
 .cartao{background:rgba(18,22,30,.48);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 18px;margin-top:12px}
 .rotulo{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.78)}
-#proxNome{font-size:22px;font-weight:600;margin-top:4px}
-#proxQuando{font-size:14px;color:rgba(255,255,255,.85);margin-top:2px}
+#proxNome{font-size:16px;font-weight:600;margin-top:2px}
+#proxQuando{font-size:12px;color:rgba(255,255,255,.8);margin-top:1px}
 #player{display:none}
 #player .linha{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center}
-#musica{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+#musica{font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+#capa{width:84px;height:84px;border-radius:12px;margin-right:16px;display:none}
+.vol{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-top:6px}
+.vol button{background:transparent;border:0;color:#fff;width:40px;height:34px;font-size:20px;padding:0}
+.vol .rotulo{margin:0 4px}
 #artista{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.75)}
 .ctrl button{background:transparent;border:0;color:#fff;width:46px;height:46px;padding:0}
 .ctrl svg{width:22px;height:22px;fill:#fff;vertical-align:middle}
@@ -59,12 +63,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 <img id="foto" alt=""><div id="veu"></div><div id="sombra"></div>
 <div id="relogio"><div id="climaTopo"><span id="climaIcone"></span><span class="t" id="climaT">--°</span><span class="d" id="climaD">São Paulo</span></div><div id="hora">--:--</div><div id="data"></div></div>
 <div id="cartoes">
- <div class="cartao"><div class="rotulo">A seguir</div><div id="proxNome">—</div><div id="proxQuando"></div></div>
- <div class="cartao" id="player"><div class="linha"><div><div id="musica">—</div><div id="artista">Spotify</div></div>
+ <div class="cartao" style="background:rgba(18,22,30,.32);padding:10px 16px"><div class="rotulo" style="font-size:9px">A seguir</div><div id="proxNome">—</div><div id="proxQuando"></div></div>
+ <div class="cartao" id="player" style="padding:18px 20px"><div class="linha"><img id="capa" alt=""><div style="-webkit-flex:1;flex:1"><div id="musica">—</div><div id="artista">Spotify</div><div class="vol"><button id="btnVolMenos">−</button><span class="rotulo">Volume</span><button id="btnVolMais">+</button></div></div>
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.6 alpha</div><div>🏠</div><div>📷</div><div>🎵</div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.7 alpha</div><div>🏠</div><div>📷</div><div>🎵</div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
@@ -183,6 +187,7 @@ function musica(){
   document.getElementById('playerIni').style.display=aberto?'block':'none';
   if(aberto){ tocando=!!m.tocando;
    document.getElementById('musica').textContent=m.musica||'Spotify';
+  var elCapa=document.getElementById('capa'); if(m.capa){elCapa.src=m.capa;elCapa.style.display='block';}else{elCapa.style.display='none';}
    document.getElementById('artista').textContent=m.artista||'';
    document.getElementById('musicaIni').textContent=m.musica||'Spotify';
    document.getElementById('artistaIni').textContent=m.artista||'';
@@ -205,6 +210,7 @@ function ligar(id,c){var b=document.getElementById(id), ultimo=0;
  b.addEventListener('touchend',agir);
  b.addEventListener('click',agir);}
 ligar('btnAnterior','anterior'); ligar('btnPlay','play'); ligar('btnProxima','proxima');
+ligar('btnVolMais','volmais'); ligar('btnVolMenos','volmenos');
 ligar('btnAnteriorIni','anterior'); ligar('btnPlayIni','play'); ligar('btnProximaIni','proxima');
 function trocarModo(m){modo=m;ultimoToque=Date.now();
  document.getElementById('inicial').style.display=(m==='inicial')?'block':'none';}

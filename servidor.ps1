@@ -106,11 +106,26 @@ function Faixa-ViaWinRt {
             tocando = ($status -eq 4)
             musica  = $musica
             artista = $artista
-            capa    = ''
+            capa    = (Capa-ViaWinRt $props)
         }
     } catch {
         return $null
     }
+}
+
+
+function Capa-ViaWinRt($props) {
+    try {
+        if ($null -eq $props.Thumbnail) { return '' }
+        $fluxo = Aguardar-WinRt ($props.Thumbnail.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType])
+        $tamanho = [uint32]$fluxo.Size
+        if ($tamanho -eq 0 -or $tamanho -gt 600000) { return '' }
+        $leitor = New-Object Windows.Storage.Streams.DataReader($fluxo)
+        $null = Aguardar-WinRt ($leitor.LoadAsync($tamanho)) ([uint32])
+        $bytes = New-Object byte[] $tamanho
+        $leitor.ReadBytes($bytes)
+        return 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes)
+    } catch { return '' }
 }
 
 function Estado-Musica {
@@ -192,6 +207,8 @@ function Executar-Comando([string]$Comando) {
         'play'     = 0xB3
         'anterior' = 0xB1
         'proxima'  = 0xB0
+        'volmais'  = 0xAF
+        'volmenos' = 0xAE
     }
     if (-not $codigos.ContainsKey($Comando)) {
         return @{ ok = $false; mensagem = 'comando desconhecido' }
@@ -201,7 +218,7 @@ function Executar-Comando([string]$Comando) {
         return @{ ok = $false; mensagem = 'Spotify nao esta aberto' }
     }
     try {
-        if (-not (Comando-ViaWinRt $Comando)) {
+        if ($Comando -like 'vol*' -or -not (Comando-ViaWinRt $Comando)) {
             Apertar-TeclaMidia $codigos[$Comando]
         }
     } catch {
