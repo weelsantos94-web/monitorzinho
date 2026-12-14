@@ -2,7 +2,7 @@
 # Confere versao.json no repositorio; se houver versao nova, baixa so os
 # arquivos listados, guarda backup da versao anterior e substitui.
 # fotos.js nunca e tocado (fotos pessoais ficam so no notebook).
-# Com -Loop, fica conferindo a cada 6 horas, escondido.
+# Com -Loop, fica conferindo a cada 15 minutos, escondido.
 
 param([switch]$Loop)
 
@@ -64,7 +64,7 @@ function Conferir-Atualizacao {
 Conferir-Atualizacao
 if ($Loop) {
     while ($true) {
-        Start-Sleep -Seconds (6 * 60 * 60)
+        Start-Sleep -Seconds (15 * 60)
         Conferir-Atualizacao
     }
 }

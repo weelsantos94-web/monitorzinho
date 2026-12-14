@@ -1,6 +1,7 @@
 {
-  "versao": "9.2",
+  "versao": "9.3",
   "arquivos": [
-    "descanso.html"
+    "descanso.html",
+    "atualizar.ps1"
   ]
 }
