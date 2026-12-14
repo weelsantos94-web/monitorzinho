@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Monitorzinho</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;color:#fff;font-family:Montserrat,'Segoe UI',Roboto,Arial,sans-serif}
+#foto{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;opacity:0;-webkit-transition:opacity 1.2s ease;transition:opacity 1.2s ease}
+#foto.visivel{opacity:1}
+#veu{position:absolute;left:0;right:0;top:0;height:130px;background:-webkit-linear-gradient(top,rgba(0,0,0,.45),rgba(0,0,0,0));background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,0))}
+#sombra{position:absolute;left:0;right:0;bottom:0;height:220px;background:-webkit-linear-gradient(top,rgba(0,0,0,0),rgba(0,0,0,.72));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.72))}
+#climaTopo{position:absolute;top:22px;right:28px;text-align:right;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#climaTopo .t{font-size:26px;font-weight:600}
+#climaTopo .d{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.85)}
+#relogio{position:absolute;left:32px;bottom:26px;text-shadow:0 3px 18px rgba(0,0,0,.65)}
+#hora{font-size:84px;font-weight:600;line-height:.95;letter-spacing:-1px;-webkit-transform:scaleY(1.15);transform:scaleY(1.15);-webkit-transform-origin:left bottom;transform-origin:left bottom}
+#data{font-size:14px;letter-spacing:3px;text-transform:uppercase;margin-top:10px;color:rgba(255,255,255,.92)}
+#cartoes{position:absolute;right:24px;bottom:24px;width:44%;max-width:560px}
+.cartao{background:rgba(18,22,30,.48);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 18px;margin-top:12px}
+.rotulo{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.78)}
+#proxNome{font-size:22px;font-weight:600;margin-top:4px}
+#proxQuando{font-size:14px;color:rgba(255,255,255,.85);margin-top:2px}
+#player{display:none}
+#player .linha{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center}
+#musica{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+#artista{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.ctrl button{background:transparent;border:0;color:#fff;width:46px;height:46px;padding:0}
+.ctrl svg{width:22px;height:22px;fill:#fff;vertical-align:middle}
+#btnPlay svg{width:27px;height:27px}
+#inicial{position:absolute;left:0;top:0;width:100%;height:100%;display:none;padding:26px 30px 26px 92px;
+ background:-webkit-radial-gradient(20% 0%,#1d2733,#0b0f14 70%);background:radial-gradient(120% 140% at 20% 0%,#1d2733 0%,#10151c 55%,#0b0f14 100%)}
+#dock{position:absolute;left:22px;top:50%;margin-top:-90px;text-align:center}
+#dock div{font-size:30px;margin:22px 0;opacity:.9}
+#topo{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;margin-bottom:18px}
+#saudacao{font-size:22px;font-weight:600}
+#topoDir{font-size:20px;font-weight:600}
+.grade{display:-webkit-flex;display:flex}
+.col{-webkit-flex:1;flex:1}
+.col+.col{margin-left:16px}
+.bloco{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:20px;margin-bottom:16px}
+.bloco .grande{font-size:30px;font-weight:700;margin-top:6px}
+.bloco .sub{font-size:16px;color:rgba(255,255,255,.82);margin-top:4px;line-height:1.5}
+#horaIni{font-size:64px;font-weight:700;line-height:1}
+#climaIni{font-size:52px;font-weight:700;line-height:1}
+#playerIni{display:none}
+#noite{position:absolute;left:0;top:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none;-webkit-transition:opacity 2s;transition:opacity 2s}
+</style></head><body>
+<img id="foto" alt=""><div id="veu"></div><div id="sombra"></div>
+<div id="climaTopo"><div class="t" id="climaT">--°</div><div class="d" id="climaD">São Paulo</div></div>
+<div id="relogio"><div id="hora">--:--</div><div id="data"></div></div>
+<div id="cartoes">
+ <div class="cartao"><div class="rotulo">A seguir</div><div id="proxNome">—</div><div id="proxQuando"></div></div>
+ <div class="cartao" id="player"><div class="linha"><div><div id="musica">—</div><div id="artista">Spotify</div></div>
+ <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
+</div>
+<div id="inicial">
+ <div id="dock"><div>🏠</div><div>📷</div><div>🎵</div></div>
+ <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
+ <div class="grade">
+  <div class="col" style="-webkit-flex:1.2;flex:1.2">
+   <div class="bloco"><div class="rotulo">Calendário · a seguir</div><div class="grande" id="proxNomeIni">—</div><div class="sub" id="proxQuandoIni"></div><div class="sub" id="depoisIni"></div></div>
+   <div class="bloco" id="playerIni"><div class="rotulo">Spotify</div><div class="linha" style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center"><div><div class="grande" id="musicaIni" style="font-size:24px">—</div><div class="sub" id="artistaIni"></div></div><div class="ctrl"><button id="btnAnteriorIni"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlayIni"><svg viewBox="0 0 24 24"><path id="iconePlayIni" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProximaIni"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
+  </div>
+  <div class="col">
+   <div class="bloco"><div class="rotulo" id="dataIni">—</div><div id="horaIni">--:--</div></div>
+   <div class="bloco"><div class="rotulo">Clima · São Paulo</div><div id="climaIni">--°</div><div class="sub" id="climaSubIni"></div></div>
+  </div>
+ </div>
+</div>
+<div id="noite"></div>
+<script src="fotos.js"></script>
+<script src="rotina.js"></script>
+<script>
+(function(){
+var ENQ=[[50, 36], [50, 40], [50, 30], [50, 28], [50, 19], [50, 61], [50, 58], [50, 60], [50, 51], [50, 46], [50, 48], [50, 69], [50, 65], [50, 29], [50, 29], [50, 27], [50, 34], [50, 35], [50, 34], [50, 44], [50, 40], [50, 39], [50, 26], [50, 27], [50, 34], [50, 42], [50, 77], [50, 58], [50, 56], [57, 50], [53, 50], [57, 50], [48, 50], [43, 50], [28, 50], [0, 50], [50, 1], [50, 39], [50, 26], [50, 33], [50, 0], [50, 59], [50, 59], [50, 46], [50, 71], [50, 58], [50, 39], [50, 52], [50, 64], [50, 47], [50, 13], [50, 63], [50, 63], [50, 59], [50, 60], [50, 49], [50, 42], [50, 57], [50, 37], [50, 67]];
+var fotos=(window.FOTOS||[]).map(function(u,i){return {u:u,e:ENQ[i]||[50,35]};}), indice=-1, falhas=0, modo='descanso', ultimoToque=Date.now();
+var elFoto=document.getElementById('foto');
+function embaralhar(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+embaralhar(fotos);
+function mostrarFoto(){
+ if(!fotos.length)return;
+ indice=(indice+1)%fotos.length; var url=fotos[indice].u, enq=fotos[indice].e; var pre=new Image();
+ pre.onload=function(){falhas=0; elFoto.style.objectPosition = enq[0]+'% '+enq[1]+'%';
+   elFoto.className=''; setTimeout(function(){elFoto.src=url; elFoto.className='visivel';},350);};
+ pre.onerror=function(){falhas++; if(falhas<fotos.length) mostrarFoto();};
+ pre.src=url;
+ var prox=new Image(); prox.src=fotos[(indice+1)%fotos.length].u;
+}
+mostrarFoto(); setInterval(function(){if(modo==='descanso')mostrarFoto();},30000);
+/* rotina semanal: [dia 0=dom..6=sab, inicio, fim, nome] */
+var ROTINA=window.ROTINA_LOCAL||[];
+var DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function minutos(s){var p=s.split(':');return (+p[0])*60+(+p[1]);}
+function proximos(){
+ var agora=new Date(), dia=agora.getDay(), min=agora.getHours()*60+agora.getMinutes(), lista=[];
+ for(var d=0;d<8;d++){ for(var i=0;i<ROTINA.length;i++){ var r=ROTINA[i];
+   if(r[0]===(dia+d)%7){ var ini=d*1440+minutos(r[1])-min, fim=d*1440+minutos(r[2])-min;
+     if(fim>0) lista.push({nome:r[3],inicio:r[1],fim:r[2],em:ini,diaOffset:d}); } } }
+ lista.sort(function(a,b){return a.em-b.em;}); return lista;
+}
+function quandoTxt(p){
+ if(p.em<=0) return 'agora · até '+p.fim;
+ var h=Math.floor(p.em/60), m=p.em%60, t='';
+ if(p.diaOffset===1) t='amanhã · '; else if(p.diaOffset>1) t=DIAS[(new Date().getDay()+p.diaOffset)%7]+' · ';
+ t+=p.inicio+'–'+p.fim;
+ if(p.em<180) t+=' · em '+(h?h+'h':'')+(m?m+'min':'');
+ return t;
+}
+function relogio(){
+ var d=new Date(), hh=('0'+d.getHours()).slice(-2), mm=('0'+d.getMinutes()).slice(-2);
+ document.getElementById('hora').textContent=hh+':'+mm;
+ document.getElementById('horaIni').textContent=hh+':'+mm;
+ document.getElementById('horaTopoIni').textContent=hh+':'+mm;
+ var dataTxt=DIAS[d.getDay()]+' · '+d.getDate()+' de '+MESES[d.getMonth()];
+ document.getElementById('data').textContent=dataTxt;
+ document.getElementById('dataIni').textContent=dataTxt;
+ document.getElementById('saudacao').textContent=(d.getHours()<12?'Bom dia':d.getHours()<18?'Boa tarde':'Boa noite')+', Uéslei';
+ var ps=proximos();
+ if(ps.length){ document.getElementById('proxNome').textContent=ps[0].nome;
+   document.getElementById('proxQuando').textContent=quandoTxt(ps[0]);
+   document.getElementById('proxNomeIni').textContent=ps[0].nome;
+   document.getElementById('proxQuandoIni').textContent=quandoTxt(ps[0]);
+   document.getElementById('depoisIni').textContent=ps[1]?('Depois: '+ps[1].nome+' · '+quandoTxt(ps[1])):''; }
+ document.getElementById('noite').style.opacity=(d.getHours()<6)?0.55:0;
+ if(modo==='inicial' && Date.now()-ultimoToque>120000) trocarModo('descanso');
+}
+relogio(); setInterval(relogio,10000);
+function pedir(url,cb){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=4000;
+ x.onreadystatechange=function(){if(x.readyState===4){try{cb(JSON.parse(x.responseText));}catch(e){cb(null);}}};
+ x.onerror=function(){cb(null);}; x.ontimeout=function(){cb(null);}; x.send();}
+var climaTentando=false;
+function clima(){
+ pedir('api/clima',function(c){
+  if(!c||c.temp===undefined||c.temp===null){
+   if(!climaTentando){climaTentando=true;setTimeout(function(){climaTentando=false;clima();},30000);}
+   return;}
+  c.descricao=(c.descricao||'').replace('Ceu','Céu');
+  if(c.chuva)c.chuva=c.chuva.replace(/^as /,'às ');
+  var t=Math.round(c.temp)+'°';
+  document.getElementById('climaT').textContent=t+' São Paulo';
+  document.getElementById('climaD').textContent=c.descricao||'';
+  document.getElementById('climaTopoIni').textContent=t;
+  document.getElementById('climaIni').textContent=t;
+  document.getElementById('climaSubIni').textContent=(c.descricao||'')+(c.maxima?' · máx '+Math.round(c.maxima)+'° · mín '+Math.round(c.minima)+'°':'')+(c.chuva?' · chuva '+c.chuva:'');
+ });
+}
+clima(); setInterval(clima,900000);
+var tocando=false, falhasMusica=0;
+function musica(){
+ pedir('api/musica',function(m){
+  if(!m){falhasMusica++; if(falhasMusica<3)return;}
+  else falhasMusica=0;
+  var aberto=!!(m&&m.aberto);
+  document.getElementById('player').style.display=aberto?'block':'none';
+  document.getElementById('playerIni').style.display=aberto?'block':'none';
+  if(aberto){ tocando=!!m.tocando;
+   document.getElementById('musica').textContent=m.musica||'Spotify';
+   document.getElementById('artista').textContent=m.artista||'';
+   document.getElementById('musicaIni').textContent=m.musica||'Spotify';
+   document.getElementById('artistaIni').textContent=m.artista||'';
+   var icone=tocando?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z';
+   document.getElementById('iconePlay').setAttribute('d',icone);
+   document.getElementById('iconePlayIni').setAttribute('d',icone);
+  }
+ });
+}
+musica(); setInterval(musica,3000);
+function comando(c){var x=new XMLHttpRequest();x.open('POST','api/musica/comando',true);
+ x.setRequestHeader('Content-Type','application/json');
+ x.onreadystatechange=function(){if(x.readyState===4)setTimeout(musica,400);};
+ x.send(JSON.stringify({comando:c}));}
+function ligar(id,c){var b=document.getElementById(id), ultimo=0;
+ function agir(e){e.stopPropagation(); if(e.preventDefault)e.preventDefault();
+  var agora=Date.now(); if(agora-ultimo<700)return; ultimo=agora;
+  ultimoToque=agora; b.style.opacity=.45; setTimeout(function(){b.style.opacity=1;},250);
+  comando(c);}
+ b.addEventListener('touchend',agir);
+ b.addEventListener('click',agir);}
+ligar('btnAnterior','anterior'); ligar('btnPlay','play'); ligar('btnProxima','proxima');
+ligar('btnAnteriorIni','anterior'); ligar('btnPlayIni','play'); ligar('btnProximaIni','proxima');
+function trocarModo(m){modo=m;ultimoToque=Date.now();
+ document.getElementById('inicial').style.display=(m==='inicial')?'block':'none';}
+var toqueX=null, ultimoToqueTela=0;
+document.addEventListener('touchstart',function(e){toqueX=e.touches[0].clientX;});
+document.addEventListener('touchend',function(e){
+ var dx=e.changedTouches[0].clientX-(toqueX||0); ultimoToque=Date.now(); ultimoToqueTela=Date.now();
+ if(Math.abs(dx)>60){ if(modo==='descanso') mostrarFoto(); return; }
+ trocarModo(modo==='descanso'?'inicial':'descanso');
+});
+document.addEventListener('click',function(e){
+ /* no tablet o toque tambem gera click logo depois: sem esta trava,
+    alternava descanso->inicial->descanso no mesmo toque */
+ if(Date.now()-ultimoToqueTela<700)return;
+ if(e.target.tagName==='BUTTON'||e.target.tagName==='svg'||e.target.tagName==='path')return;
+ ultimoToque=Date.now(); trocarModo(modo==='descanso'?'inicial':'descanso');
+});
+setTimeout(function(){location.reload();},6*60*60*1000);
+})();
+</script></body></html>
