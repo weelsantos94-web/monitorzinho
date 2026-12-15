@@ -278,7 +278,7 @@ public static class VolumeDoSpotify {
     public static bool Ajustar(float delta) {
         var enumerador = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
         IMMDevice dispositivo;
-        if (enumerador.GetDefaultAudioEndpoint(0, 1, out dispositivo) != 0) return false;
+        if (enumerador.GetDefaultAudioEndpoint(0, 0, out dispositivo) != 0 && enumerador.GetDefaultAudioEndpoint(0, 1, out dispositivo) != 0) return false;
         Guid iid = typeof(IAudioSessionManager2).GUID;
         object obj;
         if (dispositivo.Activate(ref iid, 23, IntPtr.Zero, out obj) != 0) return false;
@@ -319,9 +319,19 @@ public static class VolumeDoSpotify {
 
 function Ajustar-VolumeSpotify([float]$Delta) {
     try {
-        if (-not (Preparar-VolumeSpotify)) { return $false }
-        return [VolumeDoSpotify]::Ajustar($Delta)
-    } catch { return $false }
+        if (-not (Preparar-VolumeSpotify)) {
+            try { Add-Content -Path (Join-Path $Pasta 'atualizacao.log') -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm') + ' volume: nao consegui preparar o mixer') } catch {}
+            return $false
+        }
+        $ok = [VolumeDoSpotify]::Ajustar($Delta)
+        if (-not $ok) {
+            try { Add-Content -Path (Join-Path $Pasta 'atualizacao.log') -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm') + ' volume: sessao do Spotify nao encontrada no mixer') } catch {}
+        }
+        return $ok
+    } catch {
+        try { Add-Content -Path (Join-Path $Pasta 'atualizacao.log') -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm') + ' volume erro: ' + $_.Exception.Message) } catch {}
+        return $false
+    }
 }
 
 function Executar-Comando([string]$Comando) {

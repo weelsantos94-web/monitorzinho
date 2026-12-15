@@ -70,12 +70,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.17 alpha</div><div>🏠</div><div>📷</div><div>🎵</div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.18 alpha</div><div>🏠</div><div>📷</div><div>🎵</div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
    <div class="bloco"><div class="rotulo">Calendário · a seguir</div><div class="grande" id="proxNomeIni">—</div><div class="sub" id="proxQuandoIni"></div><div class="sub" id="depoisIni"></div></div>
-   <div class="bloco" id="playerIni"><div class="rotulo">Spotify</div><div class="linha" style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center"><div><div class="grande" id="musicaIni" style="font-size:24px">—</div><div class="sub" id="artistaIni"></div></div><div class="ctrl"><button id="btnAnteriorIni"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlayIni"><svg viewBox="0 0 24 24"><path id="iconePlayIni" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProximaIni"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
+   <div class="bloco" id="playerIni"><div class="rotulo">Spotify</div><div class="linha" style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center"><div><div class="grande" id="musicaIni" style="font-size:24px">—</div><div class="sub" id="artistaIni"></div><div class="vol"><button id="btnVolMenosIni">−</button><span class="rotulo">Volume</span><button id="btnVolMaisIni">+</button></div></div><div class="ctrl"><button id="btnAnteriorIni"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlayIni"><svg viewBox="0 0 24 24"><path id="iconePlayIni" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProximaIni"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
   </div>
   <div class="col">
    <div class="bloco"><div class="rotulo" id="dataIni">—</div><div id="horaIni">--:--</div></div>
@@ -221,6 +221,7 @@ function ligar(id,c){var b=document.getElementById(id), ultimo=0;
 ligar('btnAnterior','anterior'); ligar('btnPlay','play'); ligar('btnProxima','proxima');
 ligar('btnVolMais','volmais'); ligar('btnVolMenos','volmenos');
 ligar('btnAnteriorIni','anterior'); ligar('btnPlayIni','play'); ligar('btnProximaIni','proxima');
+ligar('btnVolMaisIni','volmais'); ligar('btnVolMenosIni','volmenos');
 function trocarModo(m){modo=m;ultimoToque=Date.now();
  document.getElementById('inicial').style.display=(m==='inicial')?'block':'none';}
 var toqueX=null, ultimoToqueTela=0;
