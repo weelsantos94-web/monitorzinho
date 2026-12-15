@@ -216,8 +216,298 @@ using System.Diagnostics;
 
 [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IMMDeviceEnumerator {
-    int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
+    int EnumAudioEndpoints(int dataFlow, int stateMask, out IMMDeviceCollection devices);
     int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
+}
+[Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDeviceCollection {
+    int GetCount(out uint count);
+    int Item(uint index, out IMMDevice device);
+}
+[Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDevice {
+    int Activate(ref Guid iid, int clsCtx, IntPtr activationParams,
+        [MarshalAs(UnmanagedType.IUnknown)] out object iface);
+}
+[Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionManager2 {
+    int GetAudioSessionControl(IntPtr sessionGuid, int streamFlags, out IntPtr control);
+    int GetSimpleAudioVolume(IntPtr sessionGuid, int streamFlags, out IntPtr volume);
+    int GetSessionEnumerator(out IAudioSessionEnumerator enumerator);
+}
+[Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionEnumerator {
+    int GetCount(out int count);
+    int GetSession(int index, out IAudioSessionControl session);
+}
+[Guid("F4B1A599-7266-4319-A8CA-E70ACB11E8CD"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionControl {
+    int GetState(out int state);
+    int GetDisplayName([MarshalAs(UnmanagedType.LPWStr)] out string name);
+    int SetDisplayName([MarshalAs(UnmanagedType.LPWStr)] string name, IntPtr ctx);
+    int GetIconPath([MarshalAs(UnmanagedType.LPWStr)] out string path);
+    int SetIconPath([MarshalAs(UnmanagedType.LPWStr)] string path, IntPtr ctx);
+    int GetGroupingParam(out Guid param);
+    int SetGroupingParam(ref Guid param, IntPtr ctx);
+    int RegisterAudioSessionNotification(IntPtr client);
+    int UnregisterAudioSessionNotification(IntPtr client);
+}
+[Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionControl2 {
+    int GetState(out int state);
+    int GetDisplayName([MarshalAs(UnmanagedType.LPWStr)] out string name);
+    int SetDisplayName([MarshalAs(UnmanagedType.LPWStr)] string name, IntPtr ctx);
+    int GetIconPath([MarshalAs(UnmanagedType.LPWStr)] out string path);
+    int SetIconPath([MarshalAs(UnmanagedType.LPWStr)] string path, IntPtr ctx);
+    int GetGroupingParam(out Guid param);
+    int SetGroupingParam(ref Guid param, IntPtr ctx);
+    int RegisterAudioSessionNotification(IntPtr client);
+    int UnregisterAudioSessionNotification(IntPtr client);
+    int GetSessionIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string id);
+    int GetSessionInstanceIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string id);
+    int GetProcessId(out uint pid);
+    int IsSystemSoundsSession();
+    int SetDuckingPreference(bool optOut);
+}
+[Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface ISimpleAudioVolume {
+    int SetMasterVolume(float level, IntPtr ctx);
+    int GetMasterVolume(out float level);
+    int SetMute(bool mute, IntPtr ctx);
+    int GetMute(out bool mute);
+}
+[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
+class MMDeviceEnumeratorComObject { }
+
+public static class VolumeDoSpotify {
+    public static bool Ajustar(float delta) {
+        var enumerador = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
+        IMMDeviceCollection dispositivos;
+        if (enumerador.EnumAudioEndpoints(0, 1, out dispositivos) != 0) return false;
+        uint totalDispositivos;
+        dispositivos.GetCount(out totalDispositivos);
+        bool mexeu = false;
+        for (uint d = 0; d < totalDispositivos; d++) {
+            IMMDevice dispositivo;
+            if (dispositivos.Item(d, out dispositivo) != 0) continue;
+            Guid iid = typeof(IAudioSessionManager2).GUID;
+            object obj;
+            if (dispositivo.Activate(ref iid, 23, IntPtr.Zero, out obj) != 0) continue;
+            var gerente = (IAudioSessionManager2)obj;
+            IAudioSessionEnumerator sessoes;
+            if (gerente.GetSessionEnumerator(out sessoes) != 0) continue;
+            int total;
+            sessoes.GetCount(out total);
+            for (int i = 0; i < total; i++) {
+                IAudioSessionControl sessao;
+                if (sessoes.GetSession(i, out sessao) != 0) continue;
+                var sessao2 = sessao as IAudioSessionControl2;
+                if (sessao2 == null) continue;
+                uint pid;
+                if (sessao2.GetProcessId(out pid) != 0 || pid == 0) continue;
+                string nome;
+                try { nome = Process.GetProcessById((int)pid).ProcessName; }
+                catch { continue; }
+                if (!nome.Equals("Spotify", StringComparison.OrdinalIgnoreCase)) continue;
+                var volume = sessao as ISimpleAudioVolume;
+                if (volume == null) continue;
+                float atual;
+                if (volume.GetMasterVolume(out atual) != 0) continue;
+                float novo = atual + delta;
+                if (novo < 0f) novo = 0f;
+                if (novo > 1f) novo = 1f;
+                if (volume.SetMasterVolume(novo, IntPtr.Zero) == 0) mexeu = true;
+            }
+        }
+        return mexeu;
+    }
+}
+"@
+} catch {}
+
+function Apertar-TeclaMidia([int]$Codigo) {
+    # KEYEVENTF_EXTENDEDKEY = 1, KEYEVENTF_KEYUP = 2
+    [MonitorzinhoTeclas]::keybd_event([byte]$Codigo, 0, 1, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 50
+    [MonitorzinhoTeclas]::keybd_event([byte]$Codigo, 0, 3, [UIntPtr]::Zero)
+}
+
+# ---------------------------------------------------------------------------
+# Sessao de midia do Windows (SMTC via WinRT)
+# ---------------------------------------------------------------------------
+function Inicializar-WinRt {
+    if ($script:WinRtPronto) { return $true }
+    try {
+        Add-Type -AssemblyName System.Runtime.WindowsRuntime
+        $script:AsTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() |
+            Where-Object {
+                $_.Name -eq 'AsTask' -and
+                $_.GetParameters().Count -eq 1 -and
+                $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+            })[0]
+        [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType=WindowsRuntime] | Out-Null
+        [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime] | Out-Null
+        $script:WinRtPronto = $true
+        return $true
+    } catch {
+        return $false
+    }
+}
+
+function Aguardar-WinRt($Operacao, $Tipo) {
+    $metodo = $script:AsTaskGeneric.MakeGenericMethod($Tipo)
+    $tarefa = $metodo.Invoke($null, @($Operacao))
+    if (-not $tarefa.Wait(5000)) { throw 'tempo esgotado na sessao de midia' }
+    return $tarefa.Result
+}
+
+function Faixa-ViaWinRt {
+    if (-not (Inicializar-WinRt)) { return $null }
+    try {
+        $gerenciador = Aguardar-WinRt (
+            [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()
+        ) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+
+        $sessao = $null
+        foreach ($candidata in $gerenciador.GetSessions()) {
+            if ($candidata.SourceAppUserModelId -match 'spotify') {
+                $sessao = $candidata
+                break
+            }
+        }
+        if ($null -eq $sessao) { return $null }
+
+        $props = Aguardar-WinRt ($sessao.TryGetMediaPropertiesAsync()) (
+            [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties]
+        )
+        # PlaybackStatus: 4 = Playing, 5 = Paused
+        $status = [int]$sessao.GetPlaybackInfo().PlaybackStatus
+        $artista = [string]$props.Artist
+        if (-not $artista) { $artista = [string]$props.AlbumArtist }
+        $musica = [string]$props.Title
+        if (-not $musica) { $musica = 'Spotify' }
+        return @{
+            aberto  = $true
+            tocando = ($status -eq 4)
+            musica  = $musica
+            artista = $artista
+            capa    = (Capa-ViaWinRt $props)
+        }
+    } catch {
+        return $null
+    }
+}
+
+
+function Capa-ViaWinRt($props) {
+    try {
+        if ($null -eq $props.Thumbnail) { return '' }
+        $fluxo = Aguardar-WinRt ($props.Thumbnail.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType])
+        $tamanho = [uint32]$fluxo.Size
+        if ($tamanho -eq 0 -or $tamanho -gt 600000) { return '' }
+        $leitor = New-Object Windows.Storage.Streams.DataReader($fluxo)
+        $null = Aguardar-WinRt ($leitor.LoadAsync($tamanho)) ([uint32])
+        $bytes = New-Object byte[] $tamanho
+        $leitor.ReadBytes($bytes)
+        return 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes)
+    } catch { return '' }
+}
+
+function Estado-Musica {
+    $fechado = @{
+        aberto = $false; tocando = $false
+        musica = ''; artista = ''; capa = ''
+    }
+
+    $agora = Get-Date
+    if ($null -ne $script:CacheEstado -and
+        ($agora - $script:CacheQuando).TotalSeconds -lt 2) {
+        return $script:CacheEstado
+    }
+
+    $processos = @(Get-Process -Name Spotify -ErrorAction SilentlyContinue)
+    if ($processos.Count -eq 0) {
+        $estado = $fechado
+    } else {
+        $estado = Faixa-ViaWinRt
+        if ($null -eq $estado) {
+            # Plano B: titulo da janela. Tocando: "Artista - Musica".
+            # Pausado: volta para "Spotify Premium" e a faixa some.
+            $titulo = ''
+            foreach ($processo in $processos) {
+                if ($processo.MainWindowTitle) {
+                    $titulo = [string]$processo.MainWindowTitle
+                    break
+                }
+            }
+            if ($titulo -in @('', 'Spotify', 'Spotify Premium', 'Spotify Free')) {
+                $estado = @{
+                    aberto = $true; tocando = $false
+                    musica = 'Pausado'; artista = 'Spotify'; capa = ''
+                }
+            } elseif ($titulo -match '^(.*?) - (.+)$') {
+                $estado = @{
+                    aberto = $true; tocando = $true
+                    musica = $Matches[2].Trim()
+                    artista = $Matches[1].Trim()
+                    capa = ''
+                }
+            } else {
+                $estado = @{
+                    aberto = $true; tocando = $true
+                    musica = $titulo; artista = 'Spotify'; capa = ''
+                }
+            }
+        }
+    }
+
+    $script:CacheQuando = Get-Date
+    $script:CacheEstado = $estado
+    return $estado
+}
+
+
+function Comando-ViaWinRt([string]$Comando) {
+    if (-not (Inicializar-WinRt)) { return $false }
+    try {
+        $gerenciador = Aguardar-WinRt (
+            [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()
+        ) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+        $sessao = $null
+        foreach ($candidata in $gerenciador.GetSessions()) {
+            if ($candidata.SourceAppUserModelId -match 'spotify') { $sessao = $candidata; break }
+        }
+        if ($null -eq $sessao) { return $false }
+        $operacao = $null
+        if ($Comando -eq 'play') { $operacao = $sessao.TryTogglePlayPauseAsync() }
+        elseif ($Comando -eq 'proxima') { $operacao = $sessao.TrySkipNextAsync() }
+        elseif ($Comando -eq 'anterior') { $operacao = $sessao.TrySkipPreviousAsync() }
+        else { return $false }
+        return [bool](Aguardar-WinRt $operacao ([bool]))
+    } catch { return $false }
+}
+
+
+# Volume so do Spotify: mexe na sessao de audio do processo Spotify
+# (mixer do Windows), sem tocar no volume geral do PC.
+$script:VolumeSpotifyPronto = $false
+function Preparar-VolumeSpotify {
+    if ($script:VolumeSpotifyPronto) { return $true }
+    try {
+        Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+using System.Diagnostics;
+
+[Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDeviceEnumerator {
+    int EnumAudioEndpoints(int dataFlow, int stateMask, out IMMDeviceCollection devices);
+    int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
+}
+[Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDeviceCollection {
+    int GetCount(out uint count);
+    int Item(uint index, out IMMDevice device);
 }
 [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IMMDevice {
