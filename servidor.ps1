@@ -448,17 +448,17 @@ function Ler-Pedido($Stream) {
 
 
 # ---------------------------------------------------------------------------
-# Clima de Sao Paulo (Open-Meteo, gratis e sem chave; cache de 15 min)
+# Clima de Sao Paulo (Open-Meteo, gratis e sem chave; cache de 5 min)
 # ---------------------------------------------------------------------------
 $script:ClimaQuando = [DateTime]::MinValue
 $script:ClimaCache = $null
 function Estado-Clima {
-    if ($script:ClimaCache -and ((Get-Date) - $script:ClimaQuando).TotalMinutes -lt 15) {
+    if ($script:ClimaCache -and ((Get-Date) - $script:ClimaQuando).TotalMinutes -lt 5) {
         return $script:ClimaCache
     }
     try {
         try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
-        $url = 'https://api.open-meteo.com/v1/forecast?latitude=-23.55&longitude=-46.63&current=temperature_2m,weather_code&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FSao_Paulo&forecast_days=2'
+        $url = 'https://api.open-meteo.com/v1/forecast?latitude=-23.55&longitude=-46.63&current=temperature_2m,weather_code,precipitation,rain,showers&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FSao_Paulo&forecast_days=2'
         $r = Invoke-RestMethod -Uri $url -TimeoutSec 8
         $codigo = [int]$r.current.weather_code
         $descricao = 'Ceu limpo'
@@ -468,6 +468,14 @@ function Estado-Clima {
         elseif ($codigo -ge 61 -and $codigo -le 67) { $descricao = 'Chuva' }
         elseif ($codigo -ge 80 -and $codigo -le 82) { $descricao = 'Pancadas de chuva' }
         elseif ($codigo -ge 95) { $descricao = 'Tempestade' }
+        # chuva de verdade agora manda na descricao (o codigo sozinho
+        # as vezes diz garoa enquanto cai o mundo)
+        try {
+            $mmAgora = [double]$r.current.precipitation
+            if ($mmAgora -ge 2.5) { $descricao = 'Chuva forte' }
+            elseif ($mmAgora -ge 0.5) { $descricao = 'Chuva' }
+            elseif ($mmAgora -gt 0 -and $descricao -notlike '*huva*' -and $descricao -ne 'Tempestade') { $descricao = 'Garoa' }
+        } catch {}
         $chuva = ''
         try {
             $agora = Get-Date
