@@ -553,7 +553,7 @@ function Estado-Clima {
         elseif ($simbolo -like '*rain*') { $descricao2 = 'Chuva' }
         elseif ($simbolo -like 'cloudy*') { $descricao2 = 'Nublado' }
         elseif ($simbolo -like 'fog*') { $descricao2 = 'Neblina' }
-        $script:ClimaCache = @{ temp = $tempAgora; descricao = $descricao2; maxima = $max; minima = $min; chuva = $chuva2 }
+        $script:ClimaCache = @{ temp = $tempAgora; descricao = $descricao2; maxima = $max; minima = $min; chuva = $chuva2; lugar = (Local-DoClima).nome }
         $script:ClimaQuando = Get-Date
         return $script:ClimaCache
     } catch {}
