@@ -67,6 +67,24 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 #horaIni{font-size:64px;font-weight:700;line-height:1}
 #climaIni{font-size:52px;font-weight:700;line-height:1}
 #playerIni{display:none}
+
+#central{position:absolute;left:0;top:0;width:100%;height:100%;display:none;padding:26px 30px 26px 92px;background:-webkit-radial-gradient(20% 0%,#1d2733,#0b0f14 70%);background:radial-gradient(120% 140% at 20% 0%,#1d2733 0%,#10151c 55%,#0b0f14 100%)}
+.stats{display:-webkit-flex;display:flex;margin-bottom:16px}
+.stat{-webkit-flex:1;flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:16px 20px}
+.stat+.stat{margin-left:16px}
+.stat .valor{font-size:34px;font-weight:700;margin-top:4px}
+.stat .sub{font-size:16px;color:#d4af37;margin-top:2px}
+.barra{height:6px;background:rgba(255,255,255,.14);border-radius:3px;margin-top:10px}
+.barra i{display:block;height:6px;background:#d4af37;border-radius:3px;width:0}
+.abas{display:-webkit-flex;display:flex;margin-bottom:16px}
+.aba{-webkit-flex:1;flex:1;background:rgba(255,255,255,.08);border:0;color:#fff;border-radius:28px;padding:14px 0;font-size:20px}
+.aba+.aba{margin-left:12px}
+.aba.ativa{background:#d4af37;color:#0b0f14;font-weight:700}
+.botoes{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.botao{width:23.5%;margin:0 2% 16px 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:20px;color:#fff;padding:22px 18px;font-size:24px;font-weight:700;text-align:left}
+.botao:nth-child(4n){margin-right:0}
+#centralMsg{font-size:18px;color:rgba(255,255,255,.75);min-height:24px}
+.dockBtn{background:transparent;border:0;color:#fff;padding:6px}
 #noite{position:absolute;left:0;top:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none;-webkit-transition:opacity 2s;transition:opacity 2s}
 </style></head><body>
 <img id="fotoFundo" alt=""><img id="foto" alt=""><div id="veu"></div><div id="sombra"></div>
@@ -77,7 +95,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.27 alpha</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.28 alpha</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
@@ -90,9 +108,23 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
   </div>
  </div>
 </div>
+
+<div id="central">
+ <div id="topo"><div id="saudacao">Central do PC</div><div id="topoDir"><button class="dockBtn" id="btnEditarCentral" style="font-size:18px">Editar</button> <button class="dockBtn" id="btnVoltarCentral" style="font-size:18px">← Início</button></div></div>
+ <div class="stats">
+  <div class="stat"><div class="rotulo">CPU</div><div class="valor" id="stCpu">--%</div><div class="barra"><i id="barCpu"></i></div></div>
+  <div class="stat"><div class="rotulo">RAM</div><div class="valor" id="stRam">--</div><div class="sub" id="stRamSub"></div></div>
+  <div class="stat"><div class="rotulo">GPU</div><div class="valor" id="stGpu">--%</div><div class="barra"><i id="barGpu"></i></div></div>
+  <div class="stat"><div class="rotulo">Rede</div><div class="valor" id="stRede">--</div><div class="sub" id="stPing"></div></div>
+ </div>
+ <div class="abas" id="abas"></div>
+ <div class="botoes" id="botoes"></div>
+ <div id="centralMsg"></div><div id="listaProgramas" style="display:none;max-height:300px;overflow:auto;margin-top:10px"></div>
+</div>
 <div id="noite"></div>
 <script src="fotos.js"></script>
 <script src="rotina.js"></script>
+<script src="atalhos.js"></script>
 <script>
 (function(){
 var ENQ=[[50, 17], [50, 16], [50, 17], [50, 16], [50, 11], [50, 25], [50, 25], [50, 25], [50, 51], [50, 46], [50, 48], [50, 69], [50, 65], [50, 24], [50, 24], [50, 22], [50, 34], [50, 35], [50, 34], [50, 44], [50, 40], [50, 39], [50, 26], [50, 27], [50, 34], [50, 42], [50, 77], [50, 58], [50, 56], [57, 50], [53, 50], [57, 50], [48, 50], [43, 50], [28, 50], [0, 50], [50, 1], [50, 39], [50, 26], [50, 33], [50, 0], [50, 59], [50, 59], [50, 46], [50, 39], [50, 58], [50, 39], [50, 52], [50, 64], [50, 47], [50, 13], [50, 52], [50, 63], [50, 59], [50, 60], [50, 49], [50, 42], [50, 57], [50, 37], [50, 67]];
@@ -100,8 +132,26 @@ var fotos=(window.FOTOS||[]).map(function(u,i){return {u:u,e:ENQ[i]||[50,35]};})
 var elFoto=document.getElementById('foto'), elFundo=document.getElementById('fotoFundo');
 function embaralhar(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 embaralhar(fotos);
+var aguardandoFoto=false;
+function recarregarPorFoto(){
+ /* URLs do Google Fotos expiram/rotacionam: se a lista em maos venceu,
+    recarregar pega a lista fresca que o notebook sincronizou.
+    Trava de 10 min entre recargas pra nao entrar em loop se o problema
+    for outro (album vazio, sem internet): nesse caso tenta de novo em 5 min. */
+ if(aguardandoFoto)return; aguardandoFoto=true;
+ try{
+  var agora=Date.now(), ultima=+(localStorage.getItem('ultimaRecargaFoto')||0);
+  if(agora-ultima<10*60*1000){
+   setTimeout(function(){aguardandoFoto=false; falhas=0; mostrarFoto();},5*60*1000);
+   return;
+  }
+  localStorage.setItem('ultimaRecargaFoto',String(agora));
+ }catch(e){}
+ location.reload();
+}
 function mostrarFoto(){
- if(!fotos.length)return;
+ if(aguardandoFoto)return;
+ if(!fotos.length){recarregarPorFoto(); return;}
  indice=(indice+1)%fotos.length; var url=fotos[indice].u, enq=fotos[indice].e; var pre=new Image();
  pre.onload=function(){falhas=0;
    var vertical=pre.naturalHeight>=pre.naturalWidth;
@@ -112,7 +162,7 @@ function mostrarFoto(){
      if(vertical){elFundo.src=url; elFundo.className='visivel';}
      elFoto.src=url; elFoto.className='visivel';
    },350);};
- pre.onerror=function(){falhas++; if(falhas<fotos.length) mostrarFoto();};
+ pre.onerror=function(){falhas++; if(falhas>=5) recarregarPorFoto(); else mostrarFoto();};
  pre.src=url;
  var prox=new Image(); prox.src=fotos[(indice+1)%fotos.length].u;
 }
@@ -232,12 +282,117 @@ ligar('btnVolMais','volmais'); ligar('btnVolMenos','volmenos');
 ligar('btnAnteriorIni','anterior'); ligar('btnPlayIni','play'); ligar('btnProximaIni','proxima');
 ligar('btnVolMaisIni','volmais'); ligar('btnVolMenosIni','volmenos');
 function trocarModo(m){modo=m;ultimoToque=Date.now();
- document.getElementById('inicial').style.display=(m==='inicial')?'block':'none';}
+ document.getElementById('inicial').style.display=(m==='inicial')?'block':'none';
+ document.getElementById('central').style.display=(m==='central')?'block':'none';}
+var grupos=(window.ATALHOS_LOCAL&&window.ATALHOS_LOCAL.grupos)||[];
+var grupoAtual=0;
+function desenharAbas(){
+ var abas=document.getElementById('abas'); abas.innerHTML='';
+ grupos.forEach(function(g,i){
+  var b=document.createElement('button'); b.className='aba'+(i===grupoAtual?' ativa':'');
+  b.textContent=g.nome;
+  b.addEventListener('touchend',function(e){e.stopPropagation();grupoAtual=i;ultimoToque=Date.now();desenharAbas();desenharBotoes();});
+  abas.appendChild(b);
+ });
+ if(!grupos.length)document.getElementById('centralMsg').textContent='Sem atalhos ainda: coloca o atalhos.js e o atalhos.json na pasta do monitorzinho.';
+}
+function desenharBotoes(){
+ var caixa=document.getElementById('botoes'); caixa.innerHTML='';
+ if(!grupos.length)return;
+ grupos[grupoAtual].itens.forEach(function(item){
+  var b=document.createElement('button'); b.className='botao'; b.textContent=item.nome;
+  b.addEventListener('touchend',function(e){
+   e.stopPropagation(); ultimoToque=Date.now();
+   document.getElementById('centralMsg').textContent='Abrindo '+item.nome+'...';
+   var x=new XMLHttpRequest(); x.open('POST','api/abrir',true);
+   x.setRequestHeader('Content-Type','application/json');
+   x.onreadystatechange=function(){if(x.readyState===4){
+    try{var r=JSON.parse(x.responseText);
+     document.getElementById('centralMsg').textContent=r.ok?('Abriu '+item.nome):('Nao abriu: '+r.mensagem);
+    }catch(err){document.getElementById('centralMsg').textContent='Sem resposta do notebook.';}
+   }};
+   x.send(JSON.stringify({nome:item.nome}));
+  });
+  caixa.appendChild(b);
+ });
+}
+function statsPc(){
+ if(modo!=='central')return;
+ pedir('api/pc',function(p){
+  document.getElementById('stCpu').textContent=(p.cpu===null||p.cpu===undefined)?'--%':p.cpu+'%';
+  document.getElementById('barCpu').style.width=(p.cpu||0)+'%';
+  document.getElementById('stRam').textContent=(p.ramUsada===null||p.ramUsada===undefined)?'--':String(p.ramUsada).replace('.',',')+' GB';
+  document.getElementById('stRamSub').textContent=p.ramTotal?('de '+String(p.ramTotal).replace('.',',')+' GB'):'';
+  document.getElementById('stGpu').textContent=(p.gpu===null||p.gpu===undefined)?'--%':p.gpu+'%';
+  document.getElementById('barGpu').style.width=(p.gpu||0)+'%';
+  document.getElementById('stRede').textContent=(p.redeDown===null||p.redeDown===undefined)?'--':('↓ '+String(p.redeDown).replace('.',',')+' Mb/s');
+  document.getElementById('stPing').textContent=(p.ping===null||p.ping===undefined)?'':('ping '+p.ping+' ms');
+ });
+}
+setInterval(statsPc,3000);
+desenharAbas(); desenharBotoes();
+document.getElementById('btnCentral').addEventListener('touchend',function(e){e.stopPropagation();trocarModo('central');statsPc();});
+
+var editando=false;
+function salvarAtalhos(){
+ var x=new XMLHttpRequest(); x.open('POST','api/atalhos',true);
+ x.setRequestHeader('Content-Type','application/json');
+ x.send(JSON.stringify({grupos:grupos}));
+}
+function desenharBotoesEditando(){
+ var caixa=document.getElementById('botoes'); caixa.innerHTML='';
+ if(!grupos.length)return;
+ grupos[grupoAtual].itens.forEach(function(item,ii){
+  var b=document.createElement('button'); b.className='botao';
+  b.textContent='✕ '+item.nome;
+  b.addEventListener('touchend',function(e){
+   e.stopPropagation(); ultimoToque=Date.now();
+   grupos[grupoAtual].itens.splice(ii,1);
+   salvarAtalhos(); desenharBotoesEditando();
+   document.getElementById('centralMsg').textContent='Tirei '+item.nome+' da aba.';
+  });
+  caixa.appendChild(b);
+ });
+ var mais=document.createElement('button'); mais.className='botao';
+ mais.textContent='+ Adicionar';
+ mais.addEventListener('touchend',function(e){
+  e.stopPropagation(); ultimoToque=Date.now();
+  var lista=document.getElementById('listaProgramas');
+  lista.style.display='block'; lista.innerHTML='Procurando programas...';
+  pedir('api/programas',function(r){
+   lista.innerHTML='';
+   (r.programas||[]).forEach(function(p){
+    var b=document.createElement('button'); b.className='botao';
+    b.style.width='48%'; b.textContent=p.nome;
+    b.addEventListener('touchend',function(ev){
+     ev.stopPropagation(); ultimoToque=Date.now();
+     grupos[grupoAtual].itens.push({nome:p.nome,alvo:p.alvo});
+     salvarAtalhos(); desenharBotoesEditando();
+     document.getElementById('centralMsg').textContent='Adicionei '+p.nome+' na aba.';
+    });
+    lista.appendChild(b);
+   });
+  });
+ });
+ caixa.appendChild(mais);
+}
+document.getElementById('btnEditarCentral').addEventListener('touchend',function(e){
+ e.stopPropagation(); ultimoToque=Date.now();
+ editando=!editando;
+ this.textContent=editando?'Pronto':'Editar';
+ document.getElementById('listaProgramas').style.display='none';
+ document.getElementById('centralMsg').textContent=editando?
+  'Modo edição: toca num botão pra tirar, ou em + Adicionar.':'';
+ if(editando)desenharBotoesEditando(); else desenharBotoes();
+});
+document.getElementById('btnVoltarCentral').addEventListener('touchend',function(e){e.stopPropagation();trocarModo('inicial');});
+
 var toqueX=null, ultimoToqueTela=0;
 document.addEventListener('touchstart',function(e){toqueX=e.touches[0].clientX;});
 document.addEventListener('touchend',function(e){
  var dx=e.changedTouches[0].clientX-(toqueX||0); ultimoToque=Date.now(); ultimoToqueTela=Date.now();
  if(Math.abs(dx)>60){ if(modo==='descanso') mostrarFoto(); return; }
+ if(modo==='central')return;
  trocarModo(modo==='descanso'?'inicial':'descanso');
 });
 document.addEventListener('click',function(e){
@@ -245,8 +400,9 @@ document.addEventListener('click',function(e){
     alternava descanso->inicial->descanso no mesmo toque */
  if(Date.now()-ultimoToqueTela<700)return;
  if(e.target.tagName==='BUTTON'||e.target.tagName==='svg'||e.target.tagName==='path')return;
+ if(modo==='central')return;
  ultimoToque=Date.now(); trocarModo(modo==='descanso'?'inicial':'descanso');
 });
-setTimeout(function(){location.reload();},6*60*60*1000);
+setTimeout(function(){location.reload();},60*60*1000);
 })();
 </script></body></html>

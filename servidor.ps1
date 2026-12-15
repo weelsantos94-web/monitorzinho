@@ -577,6 +577,143 @@ function Estado-Clima {
     }
 }
 
+# Central do PC: stats e abertura de programas da lista local (atalhos.json)
+$script:PcCache = $null
+$script:PcCacheQuando = [DateTime]::MinValue
+$script:RedeAnterior = $null
+$script:RedeQuando = [DateTime]::MinValue
+function Estado-Pc {
+    if ($script:PcCache -and ((Get-Date) - $script:PcCacheQuando).TotalSeconds -lt 2) {
+        return $script:PcCache
+    }
+    $cpu = $null; $ramUsada = $null; $ramTotal = $null; $gpu = $null
+    $redeDown = $null; $redeUp = $null; $ping = $null; $bateria = $null
+    try {
+        $proc = Get-CimInstance Win32_Processor -ErrorAction Stop | Select-Object -First 1
+        if ($null -ne $proc.LoadPercentage) { $cpu = [int]$proc.LoadPercentage }
+    } catch {}
+    try {
+        $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+        $ramTotal = [math]::Round($os.TotalVisibleMemorySize / 1MB, 1)
+        $ramUsada = [math]::Round(($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1MB, 1)
+    } catch {}
+    try {
+        $amostras = (Get-Counter '\GPU Engine(*engtype_3D)\Utilization Percentage' -ErrorAction Stop).CounterSamples
+        $soma = ($amostras | Measure-Object -Property CookedValue -Sum).Sum
+        if ($null -ne $soma) { $gpu = [int][math]::Min(100, [math]::Round($soma)) }
+    } catch {}
+    try {
+        $stats = Get-NetAdapterStatistics -ErrorAction Stop |
+            Where-Object { $_.ReceivedBytes -gt 0 }
+        $recebido = ($stats | Measure-Object -Property ReceivedBytes -Sum).Sum
+        $enviado = ($stats | Measure-Object -Property SentBytes -Sum).Sum
+        $agora = Get-Date
+        if ($script:RedeAnterior -and ($agora - $script:RedeQuando).TotalSeconds -gt 0) {
+            $seg = ($agora - $script:RedeQuando).TotalSeconds
+            $redeDown = [math]::Round((($recebido - $script:RedeAnterior[0]) * 8 / $seg) / 1MB, 1)
+            $redeUp = [math]::Round((($enviado - $script:RedeAnterior[1]) * 8 / $seg) / 1MB, 1)
+            if ($redeDown -lt 0) { $redeDown = 0 }
+            if ($redeUp -lt 0) { $redeUp = 0 }
+        }
+        $script:RedeAnterior = @($recebido, $enviado)
+        $script:RedeQuando = $agora
+    } catch {}
+    try {
+        $resposta = Test-Connection -ComputerName '1.1.1.1' -Count 1 -ErrorAction Stop |
+            Select-Object -First 1
+        if ($resposta) { $ping = [int]$resposta.ResponseTime }
+    } catch {}
+    try {
+        $bat = Get-CimInstance Win32_Battery -ErrorAction Stop | Select-Object -First 1
+        if ($bat -and $null -ne $bat.EstimatedChargeRemaining) {
+            $bateria = [int]$bat.EstimatedChargeRemaining
+        }
+    } catch {}
+    $script:PcCache = @{
+        cpu = $cpu; ramUsada = $ramUsada; ramTotal = $ramTotal; gpu = $gpu
+        redeDown = $redeDown; redeUp = $redeUp; ping = $ping; bateria = $bateria
+    }
+    $script:PcCacheQuando = Get-Date
+    return $script:PcCache
+}
+
+function Abrir-Atalho([string]$Nome) {
+    $arquivo = Join-Path $Pasta 'atalhos.json'
+    if (-not (Test-Path -LiteralPath $arquivo)) {
+        return @{ ok = $false; mensagem = 'sem atalhos.json no notebook' }
+    }
+    try {
+        $lista = Get-Content -LiteralPath $arquivo -Raw -Encoding UTF8 | ConvertFrom-Json
+        foreach ($grupo in $lista.grupos) {
+            foreach ($item in $grupo.itens) {
+                if (([string]$item.nome) -eq $Nome) {
+                    $alvo = [string]$item.alvo
+                    if (-not $alvo) { return @{ ok = $false; mensagem = 'atalho sem alvo' } }
+                    Start-Process -FilePath $alvo -ErrorAction Stop
+                    return @{ ok = $true; mensagem = 'abrindo ' + $Nome }
+                }
+            }
+        }
+        return @{ ok = $false; mensagem = 'atalho nao encontrado' }
+    } catch {
+        return @{ ok = $false; mensagem = 'nao consegui abrir' }
+    }
+}
+
+# Configurador de atalhos: lista programas do Menu Iniciar/area de trabalho
+# e salva a grade escolhida em atalhos.json + atalhos.js (so no notebook).
+function Programas-Instalados {
+    $pastas = @(
+        (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'),
+        (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'),
+        [Environment]::GetFolderPath('Desktop'),
+        (Join-Path $env:PUBLIC 'Desktop')
+    )
+    $vistos = @{}
+    $lista = @()
+    foreach ($pasta in $pastas) {
+        if (-not (Test-Path -LiteralPath $pasta)) { continue }
+        Get-ChildItem -LiteralPath $pasta -Recurse -Filter '*.lnk' -ErrorAction SilentlyContinue |
+            ForEach-Object {
+                $nome = $_.BaseName
+                if ($nome -match 'desinstalar|uninstall|ajuda|help|readme') { return }
+                if (-not $vistos.ContainsKey($nome.ToLower())) {
+                    $vistos[$nome.ToLower()] = $true
+                    $lista += @{ nome = $nome; alvo = $_.FullName }
+                }
+            }
+    }
+    return @($lista | Sort-Object { $_.nome })
+}
+
+function Ler-Atalhos {
+    $arquivo = Join-Path $Pasta 'atalhos.json'
+    if (Test-Path -LiteralPath $arquivo) {
+        try {
+            return (Get-Content -LiteralPath $arquivo -Raw -Encoding UTF8 | ConvertFrom-Json)
+        } catch {}
+    }
+    return @{ grupos = @(
+        @{ nome = 'Live'; itens = @() },
+        @{ nome = 'Jogos'; itens = @() },
+        @{ nome = 'Trabalho'; itens = @() },
+        @{ nome = 'Pastas'; itens = @() },
+        @{ nome = 'Ferramentas'; itens = @() }
+    ) }
+}
+
+function Salvar-Atalhos($Dados) {
+    try {
+        $json = $Dados | ConvertTo-Json -Depth 6
+        Set-Content -LiteralPath (Join-Path $Pasta 'atalhos.json') -Value $json -Encoding UTF8
+        Set-Content -LiteralPath (Join-Path $Pasta 'atalhos.js') `
+            -Value ('window.ATALHOS_LOCAL = ' + $json + ';') -Encoding UTF8
+        return @{ ok = $true; mensagem = 'atalhos salvos' }
+    } catch {
+        return @{ ok = $false; mensagem = 'nao consegui salvar' }
+    }
+}
+
 function Atender-Pedido($Stream, $Pedido) {
     $caminho = [System.Uri]::UnescapeDataString($Pedido.Caminho)
 
@@ -597,6 +734,46 @@ function Atender-Pedido($Stream, $Pedido) {
             $comando = ([string]$dados.comando).Trim().ToLower()
         } catch {}
         $resultado = Executar-Comando $comando
+        $codigo = 200
+        if (-not $resultado.ok) { $codigo = 409 }
+        Enviar-Json $Stream $codigo $resultado
+        return
+    }
+
+    if ($Pedido.Metodo -eq 'GET' -and $caminho -eq '/api/pc') {
+        Enviar-Json $Stream 200 (Estado-Pc)
+        return
+    }
+
+    if ($Pedido.Metodo -eq 'POST' -and $caminho -eq '/api/abrir') {
+        $nome = ''
+        try {
+            $dados = $Pedido.Corpo | ConvertFrom-Json
+            $nome = ([string]$dados.nome).Trim()
+        } catch {}
+        $resultado = Abrir-Atalho $nome
+        $codigo = 200
+        if (-not $resultado.ok) { $codigo = 409 }
+        Enviar-Json $Stream $codigo $resultado
+        return
+    }
+
+    if ($Pedido.Metodo -eq 'GET' -and $caminho -eq '/api/programas') {
+        Enviar-Json $Stream 200 @{ programas = @(Programas-Instalados) }
+        return
+    }
+
+    if ($Pedido.Metodo -eq 'GET' -and $caminho -eq '/api/atalhos') {
+        Enviar-Json $Stream 200 (Ler-Atalhos)
+        return
+    }
+
+    if ($Pedido.Metodo -eq 'POST' -and $caminho -eq '/api/atalhos') {
+        $resultado = @{ ok = $false; mensagem = 'dados invalidos' }
+        try {
+            $dados = $Pedido.Corpo | ConvertFrom-Json
+            if ($dados.grupos) { $resultado = Salvar-Atalhos $dados }
+        } catch {}
         $codigo = 200
         if (-not $resultado.ok) { $codigo = 409 }
         Enviar-Json $Stream $codigo $resultado

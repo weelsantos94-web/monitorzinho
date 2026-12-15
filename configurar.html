@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Monitorzinho — configurar atalhos</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#0b0f14;color:#fff;margin:0;padding:28px}
+h1{font-size:26px;margin:0 0 4px}
+p{color:rgba(255,255,255,.7);margin:0 0 20px}
+.colunas{display:flex;gap:20px;align-items:flex-start}
+.painel{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px}
+input[type=search]{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#10151c;color:#fff;margin-bottom:12px}
+.programa{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px}
+.programa:hover{background:rgba(255,255,255,.07)}
+button{background:#d4af37;color:#0b0f14;border:0;border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer}
+button.secundario{background:rgba(255,255,255,.12);color:#fff}
+.grupo{margin-bottom:18px}
+.grupo h3{margin:0 0 8px;color:#d4af37}
+.item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 12px;margin-bottom:6px}
+#salvar{font-size:17px;padding:12px 26px}
+#msg{margin-left:14px;color:rgba(255,255,255,.8)}
+select{background:#10151c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px}
+</style></head><body>
+<h1>Central do PC — atalhos</h1>
+<p>Escolhe os programas de cada aba. Salva e o tablet atualiza sozinho na próxima abertura da tela.</p>
+<div class="colunas">
+ <div class="painel">
+  <h3>Programas encontrados</h3>
+  <input type="search" id="busca" placeholder="Buscar programa...">
+  <div id="programas">Carregando...</div>
+ </div>
+ <div class="painel">
+  <h3>Suas abas</h3>
+  <div id="grupos"></div>
+  <button id="salvar">Salvar atalhos</button><span id="msg"></span>
+ </div>
+</div>
+<script>
+var programas=[], dados={grupos:[]};
+function pedir(url,cb){var x=new XMLHttpRequest();x.open('GET',url,true);
+ x.onreadystatechange=function(){if(x.readyState===4&&x.status===200)cb(JSON.parse(x.responseText));};
+ x.send();}
+function desenharProgramas(){
+ var termo=document.getElementById('busca').value.toLowerCase();
+ var caixa=document.getElementById('programas'); caixa.innerHTML='';
+ programas.forEach(function(p){
+  if(termo&&p.nome.toLowerCase().indexOf(termo)<0)return;
+  var linha=document.createElement('div'); linha.className='programa';
+  var nome=document.createElement('span'); nome.textContent=p.nome;
+  var sel=document.createElement('select');
+  dados.grupos.forEach(function(g,i){
+   var o=document.createElement('option'); o.value=i; o.textContent=g.nome; sel.appendChild(o);
+  });
+  var btn=document.createElement('button'); btn.textContent='Adicionar';
+  btn.onclick=function(){
+   dados.grupos[sel.value].itens.push({nome:p.nome,alvo:p.alvo});
+   desenharGrupos();
+  };
+  var direita=document.createElement('span');
+  direita.appendChild(sel); direita.appendChild(document.createTextNode(' ')); direita.appendChild(btn);
+  linha.appendChild(nome); linha.appendChild(direita);
+  caixa.appendChild(linha);
+ });
+ if(!caixa.children.length)caixa.textContent='Nenhum programa encontrado.';
+}
+function desenharGrupos(){
+ var caixa=document.getElementById('grupos'); caixa.innerHTML='';
+ dados.grupos.forEach(function(g,gi){
+  var div=document.createElement('div'); div.className='grupo';
+  var titulo=document.createElement('h3'); titulo.textContent=g.nome; div.appendChild(titulo);
+  g.itens.forEach(function(item,ii){
+   var linha=document.createElement('div'); linha.className='item';
+   var nome=document.createElement('span'); nome.textContent=item.nome;
+   var btn=document.createElement('button'); btn.className='secundario'; btn.textContent='Tirar';
+   btn.onclick=function(){g.itens.splice(ii,1);desenharGrupos();};
+   linha.appendChild(nome); linha.appendChild(btn); div.appendChild(linha);
+  });
+  if(!g.itens.length){
+   var vazio=document.createElement('div'); vazio.textContent='(vazia)';
+   vazio.style.color='rgba(255,255,255,.5)'; div.appendChild(vazio);
+  }
+  caixa.appendChild(div);
+ });
+}
+document.getElementById('busca').addEventListener('input',desenharProgramas);
+document.getElementById('salvar').onclick=function(){
+ var x=new XMLHttpRequest(); x.open('POST','api/atalhos',true);
+ x.setRequestHeader('Content-Type','application/json');
+ x.onreadystatechange=function(){if(x.readyState===4){
+  document.getElementById('msg').textContent=
+   x.status===200?'Salvo! Reabre a tela no tablet pra ver.':'Deu erro ao salvar.';
+ }};
+ x.send(JSON.stringify(dados));
+};
+pedir('api/atalhos',function(d){dados=d;desenharGrupos();
+ pedir('api/programas',function(r){programas=r.programas||[];desenharProgramas();});});
+</script></body></html>
