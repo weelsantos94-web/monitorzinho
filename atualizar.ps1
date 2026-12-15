@@ -61,10 +61,61 @@ function Conferir-Atualizacao {
     }
 }
 
+
+function Sincronizar-Fotos {
+    # album.txt fica so no notebook: contem o link do album compartilhado.
+    # Baixa a pagina do album, pega so as fotos (video tem a marca
+    # 146008172 nos dados) e regrava fotos.js se algo mudou.
+    try {
+        $arqAlbum = Join-Path $Pasta 'album.txt'
+        if (-not (Test-Path $arqAlbum)) { return }
+        $link = (Get-Content $arqAlbum -Raw).Trim()
+        if (-not $link) { return }
+        try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
+        $html = (Invoke-WebRequest -Uri $link -TimeoutSec 30 -UseBasicParsing).Content
+        $m = [regex]::Match($html, "key: 'ds:1'.*?data:(\[.*?\]), sideChannel", 'Singleline')
+        if (-not $m.Success) { return }
+        $dados = $m.Groups[1].Value | ConvertFrom-Json
+        $urls = @()
+        foreach ($item in $dados[1]) {
+            try {
+                $ehVideo = $false
+                if ($item.Count -gt 9 -and $item[9]) {
+                    if ($item[9].PSObject.Properties.Name -contains '146008172') { $ehVideo = $true }
+                }
+                if ($ehVideo) { continue }
+                $u = [string]$item[1][0]
+                if ($u -like 'https://lh3.googleusercontent.com/pw/*') {
+                    $urls += ($u + '=w1280-h800')
+                }
+            } catch {}
+            if ($urls.Count -ge 300) { break }
+        }
+        if ($urls.Count -lt 10) { return }
+        $linhas = $urls | ForEach-Object { ' "' + $_ + '"' }
+        $novo = "window.FOTOS = [`n" + ($linhas -join ",`n") + "`n];`n"
+        $arqFotos = Join-Path $Pasta 'fotos.js'
+        $atual = ''
+        if (Test-Path $arqFotos) { $atual = Get-Content $arqFotos -Raw }
+        if ($atual -ne $novo) {
+            Set-Content -Path $arqFotos -Value $novo -Encoding ASCII
+            $log = Join-Path $Pasta 'atualizacao.log'
+            Add-Content -Path $log -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm') + ' fotos sincronizadas: ' + $urls.Count)
+        }
+    } catch {
+        try {
+            $log = Join-Path $Pasta 'atualizacao.log'
+            Add-Content -Path $log -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm') + ' erro ao sincronizar fotos: ' + $_.Exception.Message)
+        } catch {}
+    }
+}
+
 Conferir-Atualizacao
+Sincronizar-Fotos
 if ($Loop) {
     while ($true) {
         Start-Sleep -Seconds (15 * 60)
         Conferir-Atualizacao
+        Sincronizar-Fotos
     }
 }
