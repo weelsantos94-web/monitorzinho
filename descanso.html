@@ -6,6 +6,8 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;color:#fff;font-family:Montserrat,'Segoe UI',Roboto,Arial,sans-serif}
+#fotoFundo{position:absolute;left:-40px;top:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;opacity:0;-webkit-filter:blur(28px) brightness(.72) saturate(1.15);filter:blur(28px) brightness(.72) saturate(1.15);-webkit-transition:opacity 1.2s ease;transition:opacity 1.2s ease}
+#fotoFundo.visivel{opacity:1}
 #foto{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;opacity:0;-webkit-transition:opacity 1.2s ease;transition:opacity 1.2s ease}
 #foto.visivel{opacity:1}
 #veu{position:absolute;left:0;right:0;top:0;height:130px;background:-webkit-linear-gradient(top,rgba(0,0,0,.45),rgba(0,0,0,0));background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,0))}
@@ -60,7 +62,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 #playerIni{display:none}
 #noite{position:absolute;left:0;top:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none;-webkit-transition:opacity 2s;transition:opacity 2s}
 </style></head><body>
-<img id="foto" alt=""><div id="veu"></div><div id="sombra"></div>
+<img id="fotoFundo" alt=""><img id="foto" alt=""><div id="veu"></div><div id="sombra"></div>
 <div id="relogio"><div id="climaTopo"><span id="climaIcone"></span><span class="t" id="climaT">--°</span><span class="d" id="climaD">São Paulo</span></div><div id="hora">--:--</div><div id="data"></div></div>
 <div id="cartoes">
  <div class="cartao" style="background:rgba(18,22,30,.32);padding:10px 16px"><div class="rotulo" style="font-size:9px">A seguir</div><div id="proxNome">—</div><div id="proxQuando"></div></div>
@@ -68,7 +70,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.15 alpha</div><div>🏠</div><div>📷</div><div>🎵</div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.16 alpha</div><div>🏠</div><div>📷</div><div>🎵</div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
@@ -88,14 +90,21 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 (function(){
 var ENQ=[[50, 17], [50, 16], [50, 17], [50, 16], [50, 11], [50, 25], [50, 25], [50, 25], [50, 51], [50, 46], [50, 48], [50, 69], [50, 65], [50, 24], [50, 24], [50, 22], [50, 34], [50, 35], [50, 34], [50, 44], [50, 40], [50, 39], [50, 26], [50, 27], [50, 34], [50, 42], [50, 77], [50, 58], [50, 56], [57, 50], [53, 50], [57, 50], [48, 50], [43, 50], [28, 50], [0, 50], [50, 1], [50, 39], [50, 26], [50, 33], [50, 0], [50, 59], [50, 59], [50, 46], [50, 39], [50, 58], [50, 39], [50, 52], [50, 64], [50, 47], [50, 13], [50, 52], [50, 63], [50, 59], [50, 60], [50, 49], [50, 42], [50, 57], [50, 37], [50, 67]];
 var fotos=(window.FOTOS||[]).map(function(u,i){return {u:u,e:ENQ[i]||[50,35]};}), indice=-1, falhas=0, modo='descanso', ultimoToque=Date.now();
-var elFoto=document.getElementById('foto');
+var elFoto=document.getElementById('foto'), elFundo=document.getElementById('fotoFundo');
 function embaralhar(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 embaralhar(fotos);
 function mostrarFoto(){
  if(!fotos.length)return;
  indice=(indice+1)%fotos.length; var url=fotos[indice].u, enq=fotos[indice].e; var pre=new Image();
- pre.onload=function(){falhas=0; elFoto.style.objectPosition = enq[0]+'% '+enq[1]+'%';
-   elFoto.className=''; setTimeout(function(){elFoto.src=url; elFoto.className='visivel';},350);};
+ pre.onload=function(){falhas=0;
+   var vertical=pre.naturalHeight>=pre.naturalWidth;
+   elFoto.style.objectFit=vertical?'contain':'cover';
+   elFoto.style.objectPosition=vertical?'center center':(enq[0]+'% '+enq[1]+'%');
+   elFoto.className=''; elFundo.className='';
+   setTimeout(function(){
+     if(vertical){elFundo.src=url; elFundo.className='visivel';}
+     elFoto.src=url; elFoto.className='visivel';
+   },350);};
  pre.onerror=function(){falhas++; if(falhas<fotos.length) mostrarFoto();};
  pre.src=url;
  var prox=new Image(); prox.src=fotos[(indice+1)%fotos.length].u;
