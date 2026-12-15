@@ -17,6 +17,14 @@ $Pasta = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $Pasta) { $Pasta = (Get-Location).Path }
 $PastaCompleta = [System.IO.Path]::GetFullPath($Pasta)
 
+function Registrar-Log([string]$Mensagem) {
+    # O servidor roda escondido: sem log, uma morte silenciosa nao
+    # deixa rastro nenhum pra diagnosticar depois.
+    try {
+        Add-Content -Path (Join-Path $Pasta 'atualizacao.log') -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + ' servidor: ' + $Mensagem)
+    } catch {}
+}
+
 $ExtensoesPermitidas = @('.html', '.htm', '.js', '.css', '.json',
     '.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.ico',
     '.mp3', '.ogg', '.wav')
@@ -842,24 +850,31 @@ function Ips-Locais {
 
 # ---------------------------------------------------------------------------
 
-# auto-update: confere o GitHub ao ligar e a cada 6 horas, escondido
-try {
-    $atualizador = Join-Path $Pasta 'atualizar.ps1'
-    if (Test-Path $atualizador) {
-        Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $atualizador + '"'),'-Loop'
-    }
-} catch {}
-
 $ouvinte = [System.Net.Sockets.TcpListener]::new(
     [System.Net.IPAddress]::Any, $Porta)
 try {
     $ouvinte.Start()
 } catch {
+    Registrar-Log ('nao consegui abrir a porta ' + $Porta + ': ' + $_.Exception.Message)
     Write-Host ''
     Write-Host 'Nao consegui abrir a porta do monitorzinho.'
     Write-Host 'Provavelmente ja tem outro monitorzinho rodando: feche a outra janela e tente de novo.'
     Write-Host ("Detalhe: " + $_.Exception.Message)
     exit 1
+}
+
+Registrar-Log ('no ar na porta ' + $Porta + ' (processo ' + $PID + ')')
+
+# auto-update: confere o GitHub ao ligar e a cada 15 minutos, escondido.
+# So dispara depois que a porta abriu: antes, o atualizador podia
+# reiniciar o servidor no meio da propria partida.
+try {
+    $atualizador = Join-Path $Pasta 'atualizar.ps1'
+    if (Test-Path $atualizador) {
+        Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $atualizador + '"'),'-Loop'
+    }
+} catch {
+    Registrar-Log ('nao consegui disparar o atualizador: ' + $_.Exception.Message)
 }
 
 Write-Host 'Monitorzinho no ar (sem instalar nada).'
