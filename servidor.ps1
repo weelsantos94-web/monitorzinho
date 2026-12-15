@@ -225,11 +225,6 @@ interface IMMDeviceCollection {
     int GetCount(out uint count);
     int Item(uint index, out IMMDevice device);
 }
-[Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IMMDeviceCollection {
-    int GetCount(out uint count);
-    int Item(uint index, out IMMDevice device);
-}
 [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IMMDevice {
     int Activate(ref Guid iid, int clsCtx, IntPtr activationParams,
