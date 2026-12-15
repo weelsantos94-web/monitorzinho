@@ -452,13 +452,29 @@ function Ler-Pedido($Stream) {
 # ---------------------------------------------------------------------------
 $script:ClimaQuando = [DateTime]::MinValue
 $script:ClimaCache = $null
+function Local-DoClima {
+    # localizacao.txt fica so no notebook (nunca vai pro GitHub):
+    # linha 1 latitude, linha 2 longitude, linha 3 nome do lugar
+    try {
+        $arq = Join-Path $Pasta 'localizacao.txt'
+        if (Test-Path $arq) {
+            $linhas = @(Get-Content $arq)
+            if ($linhas.Count -ge 2) {
+                return @{ lat = $linhas[0].Trim(); lon = $linhas[1].Trim();
+                          nome = $(if ($linhas.Count -ge 3) { $linhas[2].Trim() } else { 'Sao Paulo' }) }
+            }
+        }
+    } catch {}
+    return @{ lat = '-23.55'; lon = '-46.63'; nome = 'Sao Paulo' }
+}
 function Estado-Clima {
     if ($script:ClimaCache -and ((Get-Date) - $script:ClimaQuando).TotalMinutes -lt 5) {
         return $script:ClimaCache
     }
     try {
         try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
-        $url = 'https://api.open-meteo.com/v1/forecast?latitude=-23.55&longitude=-46.63&current=temperature_2m,weather_code,precipitation,rain,showers&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FSao_Paulo&forecast_days=2'
+        $local = Local-DoClima
+        $url = 'https://api.open-meteo.com/v1/forecast?latitude=' + $local.lat + '&longitude=' + $local.lon + '&current=temperature_2m,weather_code,precipitation,rain,showers&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FSao_Paulo&forecast_days=2'
         $r = Invoke-RestMethod -Uri $url -TimeoutSec 8
         $codigo = [int]$r.current.weather_code
         $descricao = 'Ceu limpo'
@@ -494,6 +510,7 @@ function Estado-Clima {
             maxima = [double]$r.daily.temperature_2m_max[0]
             minima = [double]$r.daily.temperature_2m_min[0]
             chuva = $chuva
+            lugar = $local.nome
         }
         $script:ClimaQuando = Get-Date
         return $script:ClimaCache
@@ -502,7 +519,7 @@ function Estado-Clima {
     # Plano B: met.no (se a Open-Meteo limitar ou cair)
     try {
         $cab = @{ 'User-Agent' = 'monitorzinho/1.0 (uso domestico)' }
-        $r2 = Invoke-RestMethod -Uri 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=-23.55&lon=-46.63' -Headers $cab -TimeoutSec 8
+        $r2 = Invoke-RestMethod -Uri ('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' + (Local-DoClima).lat + '&lon=' + (Local-DoClima).lon) -Headers $cab -TimeoutSec 8
         $serie = $r2.properties.timeseries
         $tempAgora = [double]$serie[0].data.instant.details.air_temperature
         $max = $tempAgora; $min = $tempAgora; $chuva2 = ''
