@@ -203,6 +203,169 @@ function Comando-ViaWinRt([string]$Comando) {
 }
 
 
+function Apertar-TeclaMidia([int]$Codigo) {
+    # KEYEVENTF_EXTENDEDKEY = 1, KEYEVENTF_KEYUP = 2
+    [MonitorzinhoTeclas]::keybd_event([byte]$Codigo, 0, 1, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 50
+    [MonitorzinhoTeclas]::keybd_event([byte]$Codigo, 0, 3, [UIntPtr]::Zero)
+}
+
+# ---------------------------------------------------------------------------
+# Sessao de midia do Windows (SMTC via WinRT)
+# ---------------------------------------------------------------------------
+function Inicializar-WinRt {
+    if ($script:WinRtPronto) { return $true }
+    try {
+        Add-Type -AssemblyName System.Runtime.WindowsRuntime
+        $script:AsTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() |
+            Where-Object {
+                $_.Name -eq 'AsTask' -and
+                $_.GetParameters().Count -eq 1 -and
+                $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+            })[0]
+        [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType=WindowsRuntime] | Out-Null
+        [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime] | Out-Null
+        $script:WinRtPronto = $true
+        return $true
+    } catch {
+        return $false
+    }
+}
+
+function Aguardar-WinRt($Operacao, $Tipo) {
+    $metodo = $script:AsTaskGeneric.MakeGenericMethod($Tipo)
+    $tarefa = $metodo.Invoke($null, @($Operacao))
+    if (-not $tarefa.Wait(5000)) { throw 'tempo esgotado na sessao de midia' }
+    return $tarefa.Result
+}
+
+function Faixa-ViaWinRt {
+    if (-not (Inicializar-WinRt)) { return $null }
+    try {
+        $gerenciador = Aguardar-WinRt (
+            [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()
+        ) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+
+        $sessao = $null
+        foreach ($candidata in $gerenciador.GetSessions()) {
+            if ($candidata.SourceAppUserModelId -match 'spotify') {
+                $sessao = $candidata
+                break
+            }
+        }
+        if ($null -eq $sessao) { return $null }
+
+        $props = Aguardar-WinRt ($sessao.TryGetMediaPropertiesAsync()) (
+            [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties]
+        )
+        # PlaybackStatus: 4 = Playing, 5 = Paused
+        $status = [int]$sessao.GetPlaybackInfo().PlaybackStatus
+        $artista = [string]$props.Artist
+        if (-not $artista) { $artista = [string]$props.AlbumArtist }
+        $musica = [string]$props.Title
+        if (-not $musica) { $musica = 'Spotify' }
+        return @{
+            aberto  = $true
+            tocando = ($status -eq 4)
+            musica  = $musica
+            artista = $artista
+            capa    = (Capa-ViaWinRt $props)
+        }
+    } catch {
+        return $null
+    }
+}
+
+
+function Capa-ViaWinRt($props) {
+    try {
+        if ($null -eq $props.Thumbnail) { return '' }
+        $fluxo = Aguardar-WinRt ($props.Thumbnail.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType])
+        $tamanho = [uint32]$fluxo.Size
+        if ($tamanho -eq 0 -or $tamanho -gt 600000) { return '' }
+        $leitor = New-Object Windows.Storage.Streams.DataReader($fluxo)
+        $null = Aguardar-WinRt ($leitor.LoadAsync($tamanho)) ([uint32])
+        $bytes = New-Object byte[] $tamanho
+        $leitor.ReadBytes($bytes)
+        return 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes)
+    } catch { return '' }
+}
+
+function Estado-Musica {
+    $fechado = @{
+        aberto = $false; tocando = $false
+        musica = ''; artista = ''; capa = ''
+    }
+
+    $agora = Get-Date
+    if ($null -ne $script:CacheEstado -and
+        ($agora - $script:CacheQuando).TotalSeconds -lt 2) {
+        return $script:CacheEstado
+    }
+
+    $processos = @(Get-Process -Name Spotify -ErrorAction SilentlyContinue)
+    if ($processos.Count -eq 0) {
+        $estado = $fechado
+    } else {
+        $estado = Faixa-ViaWinRt
+        if ($null -eq $estado) {
+            # Plano B: titulo da janela. Tocando: "Artista - Musica".
+            # Pausado: volta para "Spotify Premium" e a faixa some.
+            $titulo = ''
+            foreach ($processo in $processos) {
+                if ($processo.MainWindowTitle) {
+                    $titulo = [string]$processo.MainWindowTitle
+                    break
+                }
+            }
+            if ($titulo -in @('', 'Spotify', 'Spotify Premium', 'Spotify Free')) {
+                $estado = @{
+                    aberto = $true; tocando = $false
+                    musica = 'Pausado'; artista = 'Spotify'; capa = ''
+                }
+            } elseif ($titulo -match '^(.*?) - (.+)$') {
+                $estado = @{
+                    aberto = $true; tocando = $true
+                    musica = $Matches[2].Trim()
+                    artista = $Matches[1].Trim()
+                    capa = ''
+                }
+            } else {
+                $estado = @{
+                    aberto = $true; tocando = $true
+                    musica = $titulo; artista = 'Spotify'; capa = ''
+                }
+            }
+        }
+    }
+
+    $script:CacheQuando = Get-Date
+    $script:CacheEstado = $estado
+    return $estado
+}
+
+
+function Comando-ViaWinRt([string]$Comando) {
+    if (-not (Inicializar-WinRt)) { return $false }
+    try {
+        $gerenciador = Aguardar-WinRt (
+            [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()
+        ) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+        $sessao = $null
+        foreach ($candidata in $gerenciador.GetSessions()) {
+            if ($candidata.SourceAppUserModelId -match 'spotify') { $sessao = $candidata; break }
+        }
+        if ($null -eq $sessao) { return $false }
+        $operacao = $null
+        if ($Comando -eq 'play') { $operacao = $sessao.TryTogglePlayPauseAsync() }
+        elseif ($Comando -eq 'proxima') { $operacao = $sessao.TrySkipNextAsync() }
+        elseif ($Comando -eq 'anterior') { $operacao = $sessao.TrySkipPreviousAsync() }
+        else { return $false }
+        return [bool](Aguardar-WinRt $operacao ([bool]))
+    } catch { return $false }
+}
+
+
 # Volume so do Spotify: mexe na sessao de audio do processo Spotify
 # (mixer do Windows), sem tocar no volume geral do PC.
 $script:VolumeSpotifyPronto = $false
