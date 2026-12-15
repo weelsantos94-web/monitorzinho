@@ -331,7 +331,10 @@ public static class VolumeDoSpotify {
 "@
         $script:VolumeSpotifyPronto = $true
         return $true
-    } catch { return $false }
+    } catch {
+        try { Add-Content -Path (Join-Path $Pasta 'atualizacao.log') -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm') + ' volume preparo erro: ' + $_.Exception.Message) } catch {}
+        return $false
+    }
 }
 
 function Ajustar-VolumeSpotify([float]$Delta) {
