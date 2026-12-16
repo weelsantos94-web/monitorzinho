@@ -86,6 +86,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 #centralMsg{font-size:18px;color:rgba(255,255,255,.75);min-height:24px}
 .dockBtn{background:transparent;border:0;color:#fff;padding:6px}
 #noite{position:absolute;left:0;top:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none;-webkit-transition:opacity 2s;transition:opacity 2s}
+
+#beta{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(8,10,16,.88);display:none;padding:34px 44px;box-sizing:border-box}
+#betaTitulo{font-size:40px;font-weight:300;margin-bottom:8px}
+#betaSub{font-size:19px;opacity:.75;margin-bottom:26px}
+#betaGrade{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.betaCard{width:23%;margin:1%;padding:22px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;color:#fff;font-size:21px;text-align:center;box-sizing:border-box}
+.betaCard small{display:block;font-size:13px;opacity:.65;margin-top:6px}
+#betaVoltar{position:absolute;right:36px;top:30px;background:transparent;border:0;color:#fff;font-size:20px}
 </style></head><body>
 <img id="fotoFundo" alt=""><img id="foto" alt=""><div id="veu"></div><div id="sombra"></div>
 <div id="relogio"><div id="climaTopo"><span id="climaIcone"></span><span class="t" id="climaT">--°</span><span class="d" id="climaD"></span></div><div id="hora">--:--</div><div id="data"></div></div>
@@ -95,7 +103,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.31 alpha</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">v9.32 beta</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
@@ -121,6 +129,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="botoes" id="botoes"></div>
  <div id="centralMsg"></div><div id="listaProgramas" style="display:none;max-height:300px;overflow:auto;margin-top:10px"></div>
 </div>
+
+<div id="beta"><button id="betaVoltar">← Início</button><div id="betaTitulo">Telas</div><div id="betaSub">beta</div><div id="betaGrade"></div></div>
 <div id="noite"></div>
 <script src="fotos.js"></script>
 <script src="rotina.js"></script>
@@ -277,6 +287,71 @@ function ligar(id,c){var b=document.getElementById(id), ultimo=0;
   comando(c);}
  b.addEventListener('touchend',agir);
  b.addEventListener('click',agir);}
+
+// ===== Beta de telas (v9.32): todas as telas existem, loop de 5 min nas nao-funcionais =====
+var TELAS=[
+ {id:'descanso',nome:'Fotos',sub:'descanso',loop:true},
+ {id:'clima',nome:'Clima',sub:'Mirandópolis full',loop:true},
+ {id:'stats',nome:'Stats do PC',sub:'bonitão em breve',loop:true},
+ {id:'spotify',nome:'Spotify',sub:'tela full',loop:true},
+ {id:'mapa',nome:'Mapa GTA 6',sub:'interativo',loop:true},
+ {id:'alertas',nome:'Alertas',sub:'do canal',loop:true},
+ {id:'agenda',nome:'Agenda',sub:'do dia',loop:true},
+ {id:'central',nome:'Central do PC',sub:'controle',loop:false},
+ {id:'streamer',nome:'Streamer',sub:'OBS',loop:false},
+ {id:'efeitos',nome:'Efeitos',sub:'sons da live',loop:false},
+ {id:'mesa',nome:'Mesa de som',sub:'volume por app',loop:false},
+ {id:'ets2',nome:'ETS2',sub:'painel do caminhão',loop:false},
+ {id:'voz',nome:'Assistente',sub:'comando de voz',loop:false}
+];
+var telaAtual='descanso', loopIdx=0;
+function madrugada(){var h=new Date().getHours();return h>=0&&h<6;}
+function telasDoLoop(){
+ var ids=madrugada()?['descanso','clima','stats']:TELAS.filter(function(t){return t.loop;}).map(function(t){return t.id;});
+ return ids;
+}
+function mostrarBeta(t){
+ telaAtual=t.id;
+ document.getElementById('betaTitulo').textContent=t.nome;
+ document.getElementById('betaSub').textContent=t.sub+' · beta — em construção';
+ document.getElementById('betaGrade').innerHTML='';
+ document.getElementById('beta').style.display='block';
+ document.getElementById('inicial').style.display='none';
+ document.getElementById('central').style.display='none';
+ modo='beta';
+}
+function mostrarMenuTelas(){
+ telaAtual='menu';
+ document.getElementById('betaTitulo').textContent='Telas do monitorzinho';
+ document.getElementById('betaSub').textContent='toca numa tela · as de vitrine alternam sozinhas a cada 5 min';
+ var g=document.getElementById('betaGrade'); g.innerHTML='';
+ TELAS.forEach(function(t){
+  var b=document.createElement('button'); b.className='betaCard';
+  b.innerHTML=t.nome+'<small>'+t.sub+(t.loop?' · no loop':' · manual')+'</small>';
+  b.addEventListener('touchend',function(e){e.stopPropagation();ultimoToque=Date.now();
+   if(t.id==='descanso'){document.getElementById('beta').style.display='none';trocarModo('descanso');telaAtual='descanso';}
+   else if(t.id==='central'){document.getElementById('beta').style.display='none';trocarModo('central');telaAtual='central';}
+   else mostrarBeta(t);
+  });
+  g.appendChild(b);
+ });
+ document.getElementById('beta').style.display='block';
+ document.getElementById('inicial').style.display='none';
+ modo='beta';
+}
+document.getElementById('betaVoltar').addEventListener('touchend',function(e){e.stopPropagation();document.getElementById('beta').style.display='none';trocarModo('inicial');telaAtual='inicial';});
+setInterval(function(){
+ if(Date.now()-ultimoToque<5*60*1000)return; // so gira sem toque
+ var ids=telasDoLoop();
+ var atual=ids.indexOf(telaAtual);
+ if(modo==='central')return; // tela de controle nunca sai sozinha
+ if(telaAtual==='menu')return;
+ var prox=ids[(atual+1)%ids.length];
+ ultimoToque=Date.now();
+ if(prox==='descanso'){document.getElementById('beta').style.display='none';trocarModo('descanso');telaAtual='descanso';}
+ else{var t=TELAS.filter(function(x){return x.id===prox;})[0];mostrarBeta(t);}
+},30000);
+
 ligar('btnAnterior','anterior'); ligar('btnPlay','play'); ligar('btnProxima','proxima');
 ligar('btnVolMais','volmais'); ligar('btnVolMenos','volmenos');
 ligar('btnAnteriorIni','anterior'); ligar('btnPlayIni','play'); ligar('btnProximaIni','proxima');
@@ -331,6 +406,7 @@ function statsPc(){
 }
 setInterval(statsPc,3000);
 desenharAbas(); desenharBotoes();
+document.getElementById('btnTelas').addEventListener('touchend',function(e){e.stopPropagation();ultimoToque=Date.now();mostrarMenuTelas();});
 document.getElementById('btnCentral').addEventListener('touchend',function(e){e.stopPropagation();trocarModo('central');statsPc();});
 
 var editando=false;
