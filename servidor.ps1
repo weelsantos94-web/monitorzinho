@@ -637,9 +637,24 @@ function Estado-Pc {
             $bateria = [int]$bat.EstimatedChargeRemaining
         }
     } catch {}
+    $discoLivre = $null; $discoTotal = $null; $ligadoHoras = $null; $wifi = $null
+    try {
+        $d = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'" -ErrorAction Stop
+        $discoLivre = [math]::Round($d.FreeSpace / 1GB)
+        $discoTotal = [math]::Round($d.Size / 1GB)
+    } catch {}
+    try {
+        $os2 = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+        $ligadoHoras = [math]::Round(((Get-Date) - $os2.LastBootUpTime).TotalHours, 1)
+    } catch {}
+    try {
+        $saida = (netsh wlan show interfaces) -join "`n"
+        if ($saida -match '(\d+)%') { $wifi = [int]$Matches[1] }
+    } catch {}
     $script:PcCache = @{
         cpu = $cpu; ramUsada = $ramUsada; ramTotal = $ramTotal; gpu = $gpu
         redeDown = $redeDown; redeUp = $redeUp; ping = $ping; bateria = $bateria
+        discoLivre = $discoLivre; discoTotal = $discoTotal; ligadoHoras = $ligadoHoras; wifi = $wifi
     }
     $script:PcCacheQuando = Get-Date
     return $script:PcCache

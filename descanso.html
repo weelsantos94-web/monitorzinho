@@ -94,6 +94,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 .betaCard{width:23%;margin:1%;padding:22px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;color:#fff;font-size:21px;text-align:center;box-sizing:border-box}
 .betaCard small{display:block;font-size:13px;opacity:.65;margin-top:6px}
 #betaVoltar{position:absolute;right:36px;top:30px;background:transparent;border:0;color:#fff;font-size:20px}
+
+.gauges{display:-webkit-flex;display:flex;-webkit-justify-content:space-around;justify-content:space-around;margin-top:10px}
+.gauge{width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);text-align:center;padding-top:62px;box-sizing:border-box}
+.gauge .v{font-size:56px;font-weight:700}
+.gauge .l{font-size:22px;font-weight:700;margin-top:4px}
+.gauge .s{font-size:16px;opacity:.7}
+#statsFaixa{margin-top:26px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:20px 28px;font-size:24px}
 </style></head><body>
 <img id="fotoFundo" alt=""><img id="foto" alt=""><div id="veu"></div><div id="sombra"></div>
 <div id="relogio"><div id="climaTopo"><span id="climaIcone"></span><span class="t" id="climaT">--°</span><span class="d" id="climaD"></span></div><div id="hora">--:--</div><div id="data"></div></div>
@@ -103,7 +110,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.33</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.34</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
@@ -310,11 +317,41 @@ function telasDoLoop(){
  var ids=madrugada()?['descanso','clima','stats']:TELAS.filter(function(t){return t.loop;}).map(function(t){return t.id;});
  return ids;
 }
+
+function desenharStats(){
+ document.getElementById('betaTitulo').textContent='Desempenho do notebook';
+ document.getElementById('betaSub').textContent='ao vivo · atualiza a cada 3s';
+ document.getElementById('betaGrade').innerHTML=
+  '<div class="gauges" style="width:100%">'+
+  '<div class="gauge" style="border-color:#5ec8ff"><div class="v" id="gCpu">--%</div><div class="l">CPU</div><div class="s">processador</div></div>'+
+  '<div class="gauge" style="border-color:#a78bfa"><div class="v" id="gRam">--%</div><div class="l">RAM</div><div class="s" id="gRamSub">memória</div></div>'+
+  '<div class="gauge" style="border-color:#34d399"><div class="v" id="gGpu">--%</div><div class="l">GPU</div><div class="s">vídeo</div></div></div>'+
+  '<div id="statsFaixa" style="width:100%">carregando…</div>';
+}
+function atualizarStats(){
+ if(telaAtual!=='stats')return;
+ var x=new XMLHttpRequest(); x.open('GET','api/pc',true);
+ x.onreadystatechange=function(){if(x.readyState===4){try{var r=JSON.parse(x.responseText);
+  var e=function(id){return document.getElementById(id);};
+  if(e('gCpu'))e('gCpu').textContent=(r.cpu==null?'--':r.cpu)+'%';
+  if(e('gRam')&&r.ramTotal)e('gRam').textContent=Math.round(r.ramUsada/r.ramTotal*100)+'%';
+  if(e('gRamSub'))e('gRamSub').textContent=r.ramUsada+' de '+r.ramTotal+' GB';
+  if(e('gGpu'))e('gGpu').textContent=(r.gpu==null?'--':r.gpu)+'%';
+  if(e('statsFaixa'))e('statsFaixa').textContent='Rede ↓ '+(r.redeDown==null?'--':r.redeDown)+' Mbps · ↑ '+(r.redeUp==null?'--':r.redeUp)+' Mbps · ping '+(r.ping==null?'--':r.ping)+' ms'+
+   (r.discoLivre!=null?' · Disco C: '+r.discoLivre+' GB livres':'')+
+   (r.bateria!=null?' · Bateria '+r.bateria+'%':'')+
+   (r.wifi!=null?' · Wi-Fi '+r.wifi+'%':'')+
+   (r.ligadoHoras!=null?' · ligado há '+r.ligadoHoras+'h':'');
+ }catch(err){}}};
+ x.send();
+}
+setInterval(atualizarStats,3000);
+
 function mostrarBeta(t){
  telaAtual=t.id;
  document.getElementById('betaTitulo').textContent=t.nome;
  document.getElementById('betaSub').textContent=t.sub+' · beta — em construção';
- document.getElementById('betaGrade').innerHTML='';
+ document.getElementById('betaGrade').innerHTML=''; if(t.id==='stats'){desenharStats();setTimeout(atualizarStats,50);}
  document.getElementById('beta').style.display='block';
  document.getElementById('inicial').style.display='none';
  document.getElementById('central').style.display='none';
