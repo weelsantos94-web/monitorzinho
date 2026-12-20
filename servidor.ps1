@@ -638,10 +638,18 @@ function Estado-Pc {
         }
     } catch {}
     $discoLivre = $null; $discoTotal = $null; $ligadoHoras = $null; $wifi = $null
+    $discoDLivre = $null; $discoDTotal = $null
     try {
         $d = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'" -ErrorAction Stop
         $discoLivre = [math]::Round($d.FreeSpace / 1GB)
         $discoTotal = [math]::Round($d.Size / 1GB)
+    } catch {}
+    try {
+        $dd = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='D:'" -ErrorAction Stop
+        if ($dd -and $dd.Size) {
+            $discoDLivre = [math]::Round($dd.FreeSpace / 1GB)
+            $discoDTotal = [math]::Round($dd.Size / 1GB)
+        }
     } catch {}
     try {
         $os2 = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
@@ -654,7 +662,7 @@ function Estado-Pc {
     $script:PcCache = @{
         cpu = $cpu; ramUsada = $ramUsada; ramTotal = $ramTotal; gpu = $gpu
         redeDown = $redeDown; redeUp = $redeUp; ping = $ping; bateria = $bateria
-        discoLivre = $discoLivre; discoTotal = $discoTotal; ligadoHoras = $ligadoHoras; wifi = $wifi
+        discoLivre = $discoLivre; discoTotal = $discoTotal; discoDLivre = $discoDLivre; discoDTotal = $discoDTotal; ligadoHoras = $ligadoHoras; wifi = $wifi
     }
     $script:PcCacheQuando = Get-Date
     return $script:PcCache
