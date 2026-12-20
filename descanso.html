@@ -124,7 +124,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.38</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.39</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
@@ -141,10 +141,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 <div id="central">
  <div id="topo"><div id="saudacao">Central do PC</div><div id="topoDir"><button class="dockBtn" id="btnEditarCentral" style="font-size:18px">Editar</button> <button class="dockBtn" id="btnVoltarCentral" style="font-size:18px">← Início</button></div></div>
 
-  <div class="stat"><div class="rotulo">RAM</div><div class="valor" id="stRam">--</div><div class="sub" id="stRamSub"></div></div>
-  <div class="stat"><div class="rotulo">GPU</div><div class="valor" id="stGpu">--%</div><div class="barra"><i id="barGpu"></i></div></div>
-  <div class="stat"><div class="rotulo">Rede</div><div class="valor" id="stRede">--</div><div class="sub" id="stPing"></div></div>
- </div>
  <div class="abas" id="abas"></div>
  <div class="botoes" id="botoes"></div>
  <div id="centralMsg"></div><div id="listaProgramas" style="display:none;max-height:300px;overflow:auto;margin-top:10px"></div>
@@ -462,19 +458,7 @@ function desenharBotoes(){
   caixa.appendChild(b);
  });
 }
-function statsPc(){
- if(modo!=='central')return;
- pedir('api/pc',function(p){
-  document.getElementById('stCpu').textContent=(p.cpu===null||p.cpu===undefined)?'--%':p.cpu+'%';
-  document.getElementById('barCpu').style.width=(p.cpu||0)+'%';
-  document.getElementById('stRam').textContent=(p.ramUsada===null||p.ramUsada===undefined)?'--':String(p.ramUsada).replace('.',',')+' GB';
-  document.getElementById('stRamSub').textContent=p.ramTotal?('de '+String(p.ramTotal).replace('.',',')+' GB'):'';
-  document.getElementById('stGpu').textContent=(p.gpu===null||p.gpu===undefined)?'--%':p.gpu+'%';
-  document.getElementById('barGpu').style.width=(p.gpu||0)+'%';
-  document.getElementById('stRede').textContent=(p.redeDown===null||p.redeDown===undefined)?'--':('↓ '+String(p.redeDown).replace('.',',')+' Mb/s');
-  document.getElementById('stPing').textContent=(p.ping===null||p.ping===undefined)?'':('ping '+p.ping+' ms');
- });
-}
+function statsPc(){}
 setInterval(statsPc,3000);
 desenharAbas(); desenharBotoes();
 document.getElementById('btnTelas').addEventListener('touchend',function(e){e.stopPropagation();ultimoToque=Date.now();mostrarMenuTelas();});
