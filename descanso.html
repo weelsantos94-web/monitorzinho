@@ -124,7 +124,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.36</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.37</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
@@ -344,8 +344,7 @@ function desenharStats(){
   '<div class="gGauge" style="border:8px solid #00f0ff"><div class="v" id="gCpu">--%</div><div class="l" style="color:#00f0ff">CPU</div></div>'+
   '<div class="gGauge" style="border:8px solid #b450ff"><div class="v" id="gRam">--%</div><div class="l" style="color:#b450ff">RAM</div></div>'+
   '<div class="gGauge" style="border:8px solid #00ffaa"><div class="v" id="gGpu">--%</div><div class="l" style="color:#00ffaa">GPU</div></div></div>'+
-  '<div class="seg"><b>C:</b>'+segs('segC')+'</div>'+
-  '<div class="seg"><b>D:</b>'+segs('segD')+'</div>'+
+  '<div id="discos"></div>'+
   '<div class="gFaixa"><span id="gBat">🔋 --%</span><span id="gWifi">📶 --%</span><span id="gPing">⚡ -- ms</span><span id="gRede" style="color:#ff00c8">↓-- ↑--</span></div></div>';
 }
 
@@ -358,8 +357,15 @@ function atualizarStats(){
   if(e('gRam')&&r.ramTotal)e('gRam').textContent=Math.round(r.ramUsada/r.ramTotal*100)+'%';
   if(e('gRamSub'))e('gRamSub').textContent=r.ramUsada+' de '+r.ramTotal+' GB';
   if(e('gGpu'))e('gGpu').textContent=(r.gpu==null?'--':r.gpu)+'%';
-  if(r.discoTotal){var usado=Math.round((1-r.discoLivre/r.discoTotal)*24);for(var i=0;i<24;i++){var s=e('segC'+i);if(s)s.style.background=i<usado?'#ff00c8':'#323250';}}
-  if(r.discoDTotal){var usadoD=Math.round((1-r.discoDLivre/r.discoDTotal)*24);for(var j=0;j<24;j++){var sd=e('segD'+j);if(sd)sd.style.background=j<usadoD?'#00f0ff':'#323250';}}
+  if(r.discos&&e('discos')&&!e('discos').innerHTML){
+   var h=''; r.discos.forEach(function(dd,di){h+='<div class="seg"><b>'+dd.letra+':</b>';for(var k=0;k<24;k++)h+='<i id="seg'+di+'_'+k+'"></i>';h+='</div>';});
+   e('discos').innerHTML=h;
+  }
+  if(r.discos)r.discos.forEach(function(dd,di){
+   var usado=Math.round((1-dd.livre/dd.total)*24);
+   var cores=['#ff00c8','#00f0ff','#00ffaa','#b450ff','#ffd400'];
+   for(var k=0;k<24;k++){var s=e('seg'+di+'_'+k);if(s)s.style.background=k<usado?cores[di%cores.length]:'#323250';}
+  });
   if(e('gBat'))e('gBat').textContent='🔋 '+(r.bateria==null?'--':r.bateria)+'%';
   if(e('gWifi'))e('gWifi').textContent='📶 '+(r.wifi==null?'--':r.wifi)+'%';
   if(e('gPing'))e('gPing').textContent='⚡ '+(r.ping==null?'--':r.ping)+' ms';
