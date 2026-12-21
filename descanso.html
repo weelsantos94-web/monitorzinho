@@ -105,6 +105,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
 @-webkit-keyframes entraGamer{from{opacity:0;-webkit-transform:translateX(60px)}to{opacity:1;-webkit-transform:translateX(0)}}
 @-webkit-keyframes respira{0%,100%{opacity:.75}50%{opacity:1}}
 #beta.gamer{background:#0a0814}
+#betaTitulo,#betaSub,.betaCard{-webkit-animation:entraGamer .55s ease}
 .gTitulo{font-size:42px;font-weight:800;letter-spacing:3px;color:#00f0ff;-webkit-animation:entraGamer .5s ease}
 .gLinha{height:5px;width:360px;background:#ff00c8;margin:10px 0 18px;-webkit-animation:entraGamer .6s ease}
 .gGauges{display:-webkit-flex;display:flex;-webkit-justify-content:space-around;justify-content:space-around}
@@ -129,7 +130,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.41</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.42</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
@@ -323,7 +324,8 @@ var TELAS=[
  {id:'efeitos',nome:'Efeitos',sub:'botões de efeito sonoro',loop:false},
  {id:'mesa',nome:'Mesa de som',sub:'volume de cada programa',loop:false},
  {id:'ets2',nome:'ETS2',sub:'velocímetro do ETS2',loop:false},
- {id:'voz',nome:'Assistente',sub:'falar e ele obedece',loop:false}
+ {id:'voz',nome:'Assistente',sub:'falar e ele obedece',loop:false},
+ {id:'mucia',nome:'Mucia',sub:'créditos da semana',loop:true}
 ];
 var telaAtual='descanso', loopIdx=0;
 function madrugada(){var h=new Date().getHours();return h>=0&&h<6;}
@@ -375,11 +377,38 @@ function atualizarStats(){
 }
 setInterval(atualizarStats,3000);
 
+
+function desenharMucia(){
+ document.getElementById('beta').className='gamer';
+ document.getElementById('betaTitulo').innerHTML='';
+ document.getElementById('betaSub').textContent='';
+ document.getElementById('betaGrade').innerHTML=
+  '<div style="width:100%;text-align:center"><div class="gTitulo">MUCIA</div><div class="gLinha" style="margin-left:auto;margin-right:auto"></div>'+
+  '<div class="gGauge" style="margin:10px auto;border:8px solid #ff00c8"><div class="v" id="gCred">--%</div><div class="l" style="color:#ff00c8">CRÉDITOS</div></div>'+
+  '<div class="seg" id="segCredWrap"></div>'+
+  '<div class="gFaixa"><span>70% = só essencial</span><span>85% = só postar pronto</span></div></div>';
+ var h='';for(var i=0;i<24;i++)h+='<i id="segCred'+i+'"></i>';
+ document.getElementById('segCredWrap').innerHTML=h;
+ atualizarMucia();
+}
+function atualizarMucia(){
+ if(telaAtual!=='mucia')return;
+ var x=new XMLHttpRequest();x.open('GET','api/creditos',true);
+ x.onreadystatechange=function(){if(x.readyState===4){try{var r=JSON.parse(x.responseText);
+  var p=r.percentual;
+  document.getElementById('gCred').textContent=(p==null?'--':p)+'%';
+  var usados=Math.round((p||0)/100*24);
+  for(var i=0;i<24;i++){var s=document.getElementById('segCred'+i);if(s)s.style.background=i<usados?(p>=85?'#ff3355':(p>=70?'#ffd400':'#ff00c8')):'#323250';}
+ }catch(e){}}};
+ x.send();
+}
+setInterval(atualizarMucia,30000);
+
 function mostrarBeta(t){
  telaAtual=t.id;
  document.getElementById('betaTitulo').textContent=t.nome;
  document.getElementById('betaSub').textContent=t.sub+' · beta — em construção';
- document.getElementById('betaGrade').innerHTML=''; if(t.id==='stats'){desenharStats();setTimeout(atualizarStats,50);}
+ document.getElementById('betaGrade').innerHTML=''; if(t.id==='stats'){desenharStats();setTimeout(atualizarStats,50);} if(t.id==='mucia'){desenharMucia();}
  document.getElementById('beta').style.display='block';
  document.getElementById('inicial').style.display='none';
  document.getElementById('central').style.display='none';
