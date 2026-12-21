@@ -129,7 +129,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f14;col
  <div class="ctrl"><button id="btnAnterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="btnPlay"><svg viewBox="0 0 24 24"><path id="iconePlay" d="M7 4l13 8-13 8z"/></svg></button><button id="btnProxima"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div></div></div>
 </div>
 <div id="inicial">
- <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.40</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
+ <div id="dock"><div style="font-size:10px;letter-spacing:1px;opacity:.55">Alpha v0.41</div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.4" fill="#0b0f14"/></svg></div><div><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></div><div><button class="dockBtn" id="btnCentral" style="font-size:15px;font-weight:700;letter-spacing:1px">PC</button></div><div><button class="dockBtn" id="btnTelas" style="font-size:15px;font-weight:700;letter-spacing:1px">Telas</button></div></div>
  <div id="topo"><div id="saudacao">Boa noite, Uéslei</div><div id="topoDir"><span id="climaTopoIni">--°</span>&nbsp;&nbsp;<span id="horaTopoIni">--:--</span></div></div>
  <div class="grade">
   <div class="col" style="-webkit-flex:1.2;flex:1.2">
@@ -311,19 +311,19 @@ function ligar(id,c){var b=document.getElementById(id), ultimo=0;
 
 // ===== Beta de telas (v9.32): todas as telas existem, loop de 5 min nas nao-funcionais =====
 var TELAS=[
- {id:'descanso',nome:'Fotos',sub:'descanso',loop:true},
- {id:'clima',nome:'Clima',sub:'Mirandópolis full',loop:true},
- {id:'stats',nome:'Stats do PC',sub:'bonitão em breve',loop:true},
- {id:'spotify',nome:'Spotify',sub:'tela full',loop:true},
- {id:'mapa',nome:'Mapa GTA 6',sub:'interativo',loop:true},
- {id:'alertas',nome:'Alertas',sub:'do canal',loop:true},
- {id:'agenda',nome:'Agenda',sub:'do dia',loop:true},
- {id:'central',nome:'Central do PC',sub:'controle',loop:false},
- {id:'streamer',nome:'Streamer',sub:'OBS',loop:false},
- {id:'efeitos',nome:'Efeitos',sub:'sons da live',loop:false},
- {id:'mesa',nome:'Mesa de som',sub:'volume por app',loop:false},
- {id:'ets2',nome:'ETS2',sub:'painel do caminhão',loop:false},
- {id:'voz',nome:'Assistente',sub:'comando de voz',loop:false}
+ {id:'descanso',nome:'Fotos',sub:'fotos da família + relógio',loop:true},
+ {id:'clima',nome:'Clima',sub:'tempo agora e previsão',loop:true},
+ {id:'stats',nome:'Stats do PC',sub:'CPU, RAM, GPU e discos',loop:true},
+ {id:'spotify',nome:'Spotify',sub:'música tocando e controles',loop:true},
+ {id:'mapa',nome:'Mapa GTA 6',sub:'mapa de Leonida p/ caçar segredos',loop:true},
+ {id:'alertas',nome:'Alertas',sub:'seguidores, subs e doações',loop:true},
+ {id:'agenda',nome:'Agenda',sub:'compromissos de hoje',loop:true},
+ {id:'central',nome:'Central do PC',sub:'abrir jogos e programas',loop:false},
+ {id:'streamer',nome:'Streamer',sub:'controlar a live',loop:false},
+ {id:'efeitos',nome:'Efeitos',sub:'botões de efeito sonoro',loop:false},
+ {id:'mesa',nome:'Mesa de som',sub:'volume de cada programa',loop:false},
+ {id:'ets2',nome:'ETS2',sub:'velocímetro do ETS2',loop:false},
+ {id:'voz',nome:'Assistente',sub:'falar e ele obedece',loop:false}
 ];
 var telaAtual='descanso', loopIdx=0;
 function madrugada(){var h=new Date().getHours();return h>=0&&h<6;}
