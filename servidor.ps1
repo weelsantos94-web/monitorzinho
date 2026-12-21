@@ -764,6 +764,17 @@ function Atender-Pedido($Stream, $Pedido) {
         return
     }
 
+    if ($Pedido.Metodo -eq 'GET' -and $caminho -eq '/api/creditos') {
+        $pct = $null
+        $arqCred = Join-Path $Pasta 'creditos.txt'
+        if (Test-Path $arqCred) { try { $pct = [int](Get-Content $arqCred -Raw).Trim() } catch {} }
+        Enviar-Json $stream 200 @{ percentual = $pct }
+        return
+    }
+    if ($Pedido.Metodo -eq 'POST' -and $caminho -eq '/api/voz') {
+        Enviar-Json $stream 200 @{ ok = $true }
+        return
+    }
     if ($Pedido.Metodo -eq 'GET' -and $caminho -eq '/api/pc') {
         Enviar-Json $Stream 200 (Estado-Pc)
         return
