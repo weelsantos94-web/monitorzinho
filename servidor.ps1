@@ -557,7 +557,7 @@ function Enviar-Resposta($Stream, [int]$Codigo, [string]$Tipo, [byte[]]$Corpo, [
 }
 
 function Enviar-Json($Stream, [int]$Codigo, $Dados) {
-    $json = $Dados | ConvertTo-Json -Compress
+    $json = $Dados | ConvertTo-Json -Compress -Depth 4
     $corpo = [System.Text.Encoding]::UTF8.GetBytes($json)
     Enviar-Resposta $Stream $Codigo 'application/json; charset=utf-8' $corpo ''
 }
@@ -1069,6 +1069,8 @@ public static class MonitorzinhoFoco {
 }
 "@
 } catch {}
+$script:FocoPidCache = [uint32]0
+$script:FocoNomeCache = ''
 function Ets-EmFoco {
     try {
         $hwnd = [MonitorzinhoFoco]::GetForegroundWindow()
@@ -1076,8 +1078,14 @@ function Ets-EmFoco {
         $pidFoco = [uint32]0
         [void][MonitorzinhoFoco]::GetWindowThreadProcessId($hwnd, [ref]$pidFoco)
         if ($pidFoco -eq 0) { return $false }
-        $proc = Get-Process -Id $pidFoco -ErrorAction SilentlyContinue
-        return ($null -ne $proc -and $proc.ProcessName -eq 'eurotrucks2')
+        # Get-Process a cada leitura de telemetria pesava no caminho quente:
+        # so consulta de novo quando o processo em foco muda.
+        if ($pidFoco -ne $script:FocoPidCache) {
+            $proc = Get-Process -Id $pidFoco -ErrorAction SilentlyContinue
+            $script:FocoPidCache = $pidFoco
+            $script:FocoNomeCache = if ($null -ne $proc) { [string]$proc.ProcessName } else { '' }
+        }
+        return ($script:FocoNomeCache -eq 'eurotrucks2')
     } catch { return $false }
 }
 function Apertar-Tecla([int]$Codigo) {
@@ -1115,6 +1123,8 @@ $script:EtsTeleCache = $null
 $script:EtsTeleQuando = [DateTime]::MinValue
 $script:EtsMmfPronto = $false
 $script:EtsErroUltimo = ''
+$script:EtsTxtCache = $null
+$script:EtsTxtQuando = [DateTime]::MinValue
 function Registrar-EtsErro($texto) {
     # Log local (fora do GitHub), so quando o motivo muda, pra nao encher o disco.
     if ($texto -eq $script:EtsErroUltimo) { return }
@@ -1126,7 +1136,7 @@ function Registrar-EtsErro($texto) {
 }
 function Ler-TelemetriaEts {
     $agora = Get-Date
-    if ($script:EtsTeleCache -and ($agora - $script:EtsTeleQuando).TotalMilliseconds -lt 400) {
+    if ($script:EtsTeleCache -and ($agora - $script:EtsTeleQuando).TotalMilliseconds -lt 80) {
         return $script:EtsTeleCache
     }
     $foco = $false; try { $foco = [bool](Ets-EmFoco) } catch {}
@@ -1178,12 +1188,31 @@ function Ler-TelemetriaEts {
             Registrar-EtsErro ('rev=' + $rev + ' nome=' + $nomeUsado)
         } else {
             $f = { param($o) [BitConverter]::ToSingle($b, $o) }
-            $txt = { param($o)
-                $fim = $o; while ($fim -lt ($o + 64) -and $b[$fim] -ne 0) { $fim++ }
-                if ($fim -eq $o) { '' } else { [System.Text.Encoding]::UTF8.GetString($b, $o, $fim - $o) }
+            # wear* (1036..1052) e 0..1 no header rev12. Valor fora disso
+            # (NaN/infinito/>1) e leitura invalida: exclui, nao vira 100%.
+            $desgaste = [ordered]@{}
+            $dano = $null
+            foreach ($par in @(@('motor',1036),@('transmissao',1040),@('cabine',1044),@('chassi',1048),@('rodas',1052))) {
+                $v = & $f $par[1]
+                if ([float]::IsNaN($v) -or [float]::IsInfinity($v) -or $v -lt 0 -or $v -gt 1) {
+                    $desgaste[$par[0]] = $null
+                } else {
+                    $desgaste[$par[0]] = [Math]::Round($v, 3)
+                    if ($null -eq $dano -or $v -gt $dano) { $dano = $v }
+                }
             }
-            $dano = [Math]::Max([Math]::Max((& $f 1036), (& $f 1040)), [Math]::Max((& $f 1044), [Math]::Max((& $f 1048), (& $f 1052))))
-            $marca = & $txt 2364; $nomeCam = & $txt 2492
+            # Textos mudam raramente: reler so a cada 5s, fora do caminho quente.
+            if (-not $script:EtsTxtCache -or ($agora - $script:EtsTxtQuando).TotalSeconds -ge 5) {
+                $txt = { param($o)
+                    $fim = $o; while ($fim -lt ($o + 64) -and $b[$fim] -ne 0) { $fim++ }
+                    if ($fim -eq $o) { '' } else { [System.Text.Encoding]::UTF8.GetString($b, $o, $fim - $o) }
+                }
+                $script:EtsTxtCache = @{
+                    caminhao = (((& $txt 2364) + ' ' + (& $txt 2492)).Trim())
+                    carga = (& $txt 2620); destino = (& $txt 2748)
+                }
+                $script:EtsTxtQuando = $agora
+            }
             $resultado = @{
                 ativo = $true; foco = $foco; jogoRodando = $true; pausado = ($b[4] -ne 0)
                 velocidadeKmh = [Math]::Round((& $f 948) * 3.6, 1)
@@ -1196,9 +1225,10 @@ function Ler-TelemetriaEts {
                 luzNivel = $(if ($b[1584] -ne 0) { 3 } elseif ($b[1583] -ne 0) { 2 } elseif ($b[1582] -ne 0) { 1 } else { 0 })
                 setaEsq = ($b[1580] -ne 0); setaDir = ($b[1581] -ne 0)
                 limpador = ($b[1577] -ne 0); reboque = ($b[6080] -ne 0)
-                dano = [Math]::Round($dano, 3)
-                caminhao = (($marca + ' ' + $nomeCam).Trim())
-                carga = (& $txt 2620); destino = (& $txt 2748)
+                dano = $(if ($null -eq $dano) { $null } else { [Math]::Round($dano, 3) })
+                desgaste = $desgaste
+                caminhao = $script:EtsTxtCache.caminhao
+                carga = $script:EtsTxtCache.carga; destino = $script:EtsTxtCache.destino
                 posX = [Math]::Round([BitConverter]::ToDouble($b, 2200), 1)
                 posZ = [Math]::Round([BitConverter]::ToDouble($b, 2216), 1)
             }
@@ -1823,7 +1853,7 @@ while ($true) {
         $stream = $cliente.GetStream()
         $pedido = Ler-Pedido $stream
         if ($null -ne $pedido) {
-            Write-Host ($pedido.Metodo + ' ' + $pedido.Caminho)
+            if ($pedido.Caminho -ne '/api/ets/telemetria') { Write-Host ($pedido.Metodo + ' ' + $pedido.Caminho) }
             Atender-Pedido $stream $pedido
         }
     } catch {

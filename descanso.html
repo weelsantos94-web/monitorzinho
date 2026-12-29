@@ -114,7 +114,8 @@ body.tema-streamer #trilho button.ativo{border-color:#9146ff;background:rgba(145
 .betaCard{width:23%;margin:1%;padding:22px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;color:#fff;font-size:21px;text-align:center;box-sizing:border-box}
 .betaCard small{display:block;font-size:13px;opacity:.65;margin-top:6px}
 #beta.semTrilho{padding:26px 44px}
-#beta.etsFull{padding:16px 24px;background:#140c04}
+#beta.etsFull{padding:0;background:#140c04}
+#beta.etsFull #betaGrade{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}
 
 .gauges{display:-webkit-flex;display:flex;-webkit-justify-content:space-around;justify-content:space-around;margin-top:10px}
 .gauge{width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);text-align:center;padding-top:62px;box-sizing:border-box}
@@ -305,6 +306,7 @@ function clima(){
 clima(); setInterval(clima,300000);
 var tocando=false, falhasMusica=0, ultimaMusica=null, ultimaCapa='';
 function musica(){
+ if(telaAtual==='ets'||gamingJogo==='ets')return;
  pedir('api/musica',function(m){
   ultimaMusica=m; if(typeof pintarSpotifyFull==='function')pintarSpotifyFull(m);
   if(!m){falhasMusica++; if(falhasMusica<3)return;}
@@ -405,6 +407,7 @@ function pintarStats(r){
  e('gRede').textContent='↓'+(r.redeDown==null?'--':r.redeDown)+' ↑'+(r.redeUp==null?'--':r.redeUp);
 }
 function atualizarStats(){
+ if(telaAtual==='ets'||gamingJogo==='ets')return;
  if(statsEmVoo)return; statsEmVoo=true;
  var x=new XMLHttpRequest(); x.open('GET','api/pc',true); x.timeout=8000;
  x.onreadystatechange=function(){if(x.readyState===4){statsEmVoo=false;try{
@@ -764,7 +767,7 @@ function atualizarMesa(){
 }
 setInterval(atualizarMesa,3000);
 var etsTimer=null, etsTele=null;
-function etsParar(){if(etsTimer){clearInterval(etsTimer);etsTimer=null;}}
+function etsParar(){if(etsTimer){clearTimeout(etsTimer);clearInterval(etsTimer);etsTimer=null;}}
 function desenharEts(){
  etsParar();
  trilhoMostrar(false);
@@ -773,38 +776,38 @@ function desenharEts(){
  var ind=function(id,rot){return '<span id="ind-'+id+'" style="display:inline-block;padding:8px 14px;margin:0 5px 6px 0;border-radius:16px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.35);font-size:20px;font-weight:800;border:2px solid rgba(255,255,255,.12)">'+rot+' <span id="ind-'+id+'-nivel" style="font-weight:400;font-size:17px"></span></span>';};
  var b=document.getElementById('beta');b.className='gamer semTrilho etsFull';
  document.getElementById('betaTitulo').style.display='none';document.getElementById('betaSub').style.display='none';
- document.getElementById('betaGrade').innerHTML='<div id="etsEscala" style="width:1232px;height:748px;overflow:hidden;position:relative;-webkit-transform-origin:0 0;transform-origin:0 0">'+
+ document.getElementById('betaGrade').innerHTML='<div id="etsEscala" style="width:1232px;height:748px;overflow:hidden;position:absolute;left:50%;top:50%;margin-left:-616px;margin-top:-374px;-webkit-transform-origin:50% 50%;transform-origin:50% 50%">'+
  '<div style="height:52px;overflow:hidden">'+
   '<span id="etsPonto" style="display:inline-block;width:20px;height:20px;border-radius:50%;background:#ff5252;vertical-align:middle;margin:14px 10px 0 4px"></span>'+
   '<span id="etsStatusTxt" style="font-size:20px;opacity:.8;vertical-align:middle">conferindo o jogo…</span>'+
   '<button id="etsFechar" style="float:right;width:58px;height:48px;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.25);border-radius:14px;color:#fff;font-size:26px;font-weight:800">✕</button>'+
  '</div>'+
- '<div style="overflow:hidden;height:392px;position:relative;clear:both">'+
-  '<div style="float:left;width:33%;text-align:center;padding-top:6px;box-sizing:border-box">'+
-   '<div style="width:360px;height:360px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 42%,#2a1a08,#120b04 72%);border:7px solid #ff9a3c;box-sizing:border-box;padding-top:72px">'+
-   '<div id="etsVel" style="font-size:120px;font-weight:800;line-height:1;color:#ffb020">--</div>'+
+ '<div style="overflow:hidden;height:470px;position:relative;clear:both">'+
+  '<div style="float:left;width:33%;text-align:center;padding-top:34px;box-sizing:border-box">'+
+   '<div style="width:392px;height:392px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 42%,#2a1a08,#120b04 72%);border:7px solid #ff9a3c;box-sizing:border-box;padding-top:86px">'+
+   '<div id="etsVel" style="font-size:138px;font-weight:800;line-height:1;color:#ffb020">--</div>'+
    '<div style="font-size:26px;opacity:.75;letter-spacing:3px">km/h</div></div></div>'+
-  '<div style="float:left;width:41%;padding:10px 18px 0 18px;box-sizing:border-box">'+
+  '<div style="float:left;width:41%;padding:26px 18px 0 18px;box-sizing:border-box">'+
    '<div style="font-size:21px;opacity:.75;letter-spacing:2px">ROTAÇÃO <span id="etsRpmTxt" style="float:right;opacity:1;color:#ffb020;font-weight:800">-- rpm</span></div>'+
    '<div style="height:26px;background:rgba(255,255,255,.12);border-radius:13px;margin:7px 0 16px;overflow:hidden"><div id="etsRpm" style="height:26px;width:0;background:#ff9a3c;border-radius:13px"></div></div>'+
    '<div style="font-size:21px;opacity:.75;letter-spacing:2px">COMBUSTÍVEL <span id="etsFuelTxt" style="float:right;opacity:1;color:#ffb020;font-weight:800">--</span></div>'+
    '<div style="height:26px;background:rgba(255,255,255,.12);border-radius:13px;margin:7px 0 14px;overflow:hidden"><div id="etsFuel" style="height:26px;width:0;background:#ffd400;border-radius:13px"></div></div>'+
    '<div id="etsInfo" style="font-size:22px;opacity:.9;line-height:1.3;height:58px;overflow:hidden">sem telemetria — abra o jogo e aceite o SDK</div>'+
    '<div style="font-size:17px;opacity:.65;letter-spacing:2px;margin-top:4px">POSIÇÃO <span id="etsPos" style="float:right;letter-spacing:0">—</span></div>'+
-   '<canvas id="etsGps" width="456" height="88" style="display:block;width:100%;height:88px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:14px;margin-top:5px"></canvas>'+
+   '<canvas id="etsGps" width="456" height="128" style="display:block;width:100%;height:128px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:14px;margin-top:5px"></canvas>'+
    '<div style="font-size:15px;opacity:.5;margin-top:3px">rastro da posição do caminhão · o jogo não entrega a rota</div>'+
   '</div>'+
-  '<div style="float:right;width:24%;text-align:center;padding-top:10px;box-sizing:border-box">'+
+  '<div style="float:right;width:24%;text-align:center;padding-top:30px;box-sizing:border-box">'+
    '<div style="font-size:21px;opacity:.75;letter-spacing:3px">MARCHA</div>'+
-   '<div id="etsMarcha" style="font-size:170px;font-weight:800;line-height:1.05;color:#fff">-</div>'+
-   '<div id="etsDano" style="font-size:23px;opacity:.85"></div>'+
+   '<div id="etsMarcha" style="font-size:196px;font-weight:800;line-height:1.05;color:#fff">-</div>'+
+   '<div id="etsDano" style="font-size:23px;opacity:.85"></div><div id="etsDesgaste" style="font-size:16px;opacity:.55;line-height:1.35;margin-top:4px"></div>'+
   '</div>'+
  '</div>'+
- '<div style="text-align:center;height:46px;padding-top:4px;clear:both;position:relative;overflow:hidden">'+ind('setaE','◀ SETA')+ind('luzes','LUZES')+ind('setaD','SETA ▶')+'</div>'+
- '<div style="overflow:hidden;clear:both;position:relative;height:100px">'+botoes.map(function(bt){
-  return '<button class="etsBtn" data-acao="'+bt[0]+'" style="width:11.6%;height:100px;margin:0 .9% 0 0;float:left;background:linear-gradient(180deg,#3a2a12,#1d1306);border:3px solid #ff9a3c;border-radius:18px;color:#ffd9a8;font-size:21px;font-weight:800;padding:4px;box-sizing:border-box">'+bt[1]+'</button>';}).join('')+
- '</div><div id="etsMsg" style="font-size:21px;text-align:center;height:30px;opacity:.9;margin-top:6px"></div></div>';
- var escEts=Math.min((window.innerWidth-48)/1232,(window.innerHeight-32)/748);if(escEts>1)escEts=1;
+ '<div style="text-align:center;height:54px;padding-top:6px;clear:both;position:relative;overflow:hidden">'+ind('setaE','◀ SETA')+ind('luzes','LUZES')+ind('setaD','SETA ▶')+'</div>'+
+ '<div style="overflow:hidden;clear:both;position:relative;height:128px">'+botoes.map(function(bt){
+  return '<button class="etsBtn" data-acao="'+bt[0]+'" style="width:11.6%;height:128px;margin:0 .9% 0 0;float:left;background:linear-gradient(180deg,#3a2a12,#1d1306);border:3px solid #ff9a3c;border-radius:18px;color:#ffd9a8;font-size:21px;font-weight:800;padding:4px;box-sizing:border-box">'+bt[1]+'</button>';}).join('')+
+ '</div><div id="etsMsg" style="font-size:21px;text-align:center;height:38px;opacity:.9;margin-top:6px"></div></div>';
+ var escEts=Math.min(window.innerWidth/1232,window.innerHeight/748);
  var caixaEts=document.getElementById('etsEscala');
  if(caixaEts){caixaEts.style.webkitTransform='scale('+escEts+')';caixaEts.style.transform='scale('+escEts+')';}
  var fechar=document.getElementById('etsFechar'), fechou=0;
@@ -817,18 +820,19 @@ function desenharEts(){
  var trilha=[];
  function desenharGps(t){
   var cv=document.getElementById('etsGps');if(!cv||!cv.getContext)return;
-  var ctx=cv.getContext('2d');ctx.clearRect(0,0,456,88);
+  var ctx=cv.getContext('2d');ctx.clearRect(0,0,456,128);
   if(!t||!t.ativo||t.posX==null){trilha=[];return;}
   var ult=trilha[trilha.length-1];
-  if(!ult||Math.abs(ult[0]-t.posX)>2||Math.abs(ult[1]-t.posZ)>2){trilha.push([t.posX,t.posZ]);if(trilha.length>160)trilha.shift();}
+  if(ult&&Math.abs(ult[0]-t.posX)<=2&&Math.abs(ult[1]-t.posZ)<=2)return;
+  trilha.push([t.posX,t.posZ]);if(trilha.length>160)trilha.shift();
   var minX=1e18,maxX=-1e18,minZ=1e18,maxZ=-1e18,i;
   for(i=0;i<trilha.length;i++){minX=Math.min(minX,trilha[i][0]);maxX=Math.max(maxX,trilha[i][0]);minZ=Math.min(minZ,trilha[i][1]);maxZ=Math.max(maxZ,trilha[i][1]);}
-  var esc=Math.min(416/Math.max(40,maxX-minX),58/Math.max(20,maxZ-minZ));
+  var esc=Math.min(416/Math.max(40,maxX-minX),88/Math.max(20,maxZ-minZ));
   ctx.strokeStyle='#ff9a3c';ctx.lineWidth=3;ctx.beginPath();
-  for(i=0;i<trilha.length;i++){var x=228+(trilha[i][0]-(minX+maxX)/2)*esc,y=44+(trilha[i][1]-(minZ+maxZ)/2)*esc;
+  for(i=0;i<trilha.length;i++){var x=228+(trilha[i][0]-(minX+maxX)/2)*esc,y=64+(trilha[i][1]-(minZ+maxZ)/2)*esc;
    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
   ctx.stroke();
-  var lx=228+(t.posX-(minX+maxX)/2)*esc,ly=44+(t.posZ-(minZ+maxZ)/2)*esc;
+  var lx=228+(t.posX-(minX+maxX)/2)*esc,ly=64+(t.posZ-(minZ+maxZ)/2)*esc;
   ctx.fillStyle='#00e676';ctx.beginPath();ctx.arc(lx,ly,7,0,6.3);ctx.fill();
  }
  function acender(id,ligado,cor,nivel){
@@ -858,7 +862,7 @@ function desenharEts(){
    document.getElementById('etsRpmTxt').textContent='-- rpm';
    document.getElementById('etsFuelTxt').textContent='--';
    document.getElementById('etsInfo').textContent=(t&&t.detalhe?t.detalhe+' · ':'')+'botões só com jogo em foco, sem feedback de estado';
-   document.getElementById('etsDano').textContent='';
+   document.getElementById('etsDano').textContent='';document.getElementById('etsDesgaste').textContent='';
    document.getElementById('etsPos').textContent='—';
    desenharGps(null);
    ['motor','freio','luzes','farol','setaE','setaD','limpador','reboque'].forEach(function(id){acender(id,false);});
@@ -881,7 +885,10 @@ function desenharEts(){
   if(t.carga)info.push('carga: '+t.carga+(t.destino?' → '+t.destino:''));
   else if(t.destino)info.push('destino: '+t.destino);
   document.getElementById('etsInfo').textContent=info.join(' · ')||'telemetria ativa';
-  document.getElementById('etsDano').textContent=(t.dano!=null)?('dano '+Math.round(t.dano*100)+'%'):'';
+  document.getElementById('etsDano').textContent=(t.dano!=null)?('desgaste máx '+Math.round(t.dano*100)+'%'):'';
+  var dg=t.desgaste,rotDg=[['motor','motor'],['transmissao','câmbio'],['cabine','cabine'],['chassi','chassi'],['rodas','rodas']],partesDg=[];
+  if(dg)for(var di=0;di<rotDg.length;di++)if(dg[rotDg[di][0]]!=null)partesDg.push(rotDg[di][1]+' '+Math.round(dg[rotDg[di][0]]*100)+'%');
+  document.getElementById('etsDesgaste').textContent=partesDg.join(' · ');
   document.getElementById('etsPos').textContent=(t.posX!=null)?(Math.round(t.posX)+', '+Math.round(t.posZ)):'—';
   desenharGps(t);
   var nivelLuz=(t.luzNivel!=null)?t.luzNivel:(t.farolAlto?3:(t.luzes?2:0));
@@ -895,16 +902,18 @@ function desenharEts(){
   pintarBtn('limpador',!!t.limpador);pintarBtn('reboque',!!t.reboque);
  }
  var etsBuscando=false;
+ function agendarEts(ms){if(etsTimer)clearTimeout(etsTimer);etsTimer=setTimeout(atualizar,ms);}
  function atualizar(){
   if(telaAtual!=='ets'&&gamingJogo!=='ets'){etsParar();return;}
   if(etsBuscando)return;etsBuscando=true;
-  var x=new XMLHttpRequest();x.open('GET','api/ets/telemetria',true);x.timeout=2500;
-  x.onreadystatechange=function(){if(x.readyState===4){etsBuscando=false;try{pintar(JSON.parse(x.responseText));}catch(e){pintar(null);}}};
-  x.onerror=function(){etsBuscando=false;pintar(null);};
-  x.ontimeout=function(){etsBuscando=false;try{x.abort();}catch(e){}pintar(null);};
+  var x=new XMLHttpRequest();x.open('GET','api/ets/telemetria',true);x.timeout=1200;
+  function fim(t){etsBuscando=false;pintar(t);agendarEts(150);}
+  x.onreadystatechange=function(){if(x.readyState===4){try{fim(JSON.parse(x.responseText));}catch(e){fim(null);}}};
+  x.onerror=function(){fim(null);};
+  x.ontimeout=function(){try{x.abort();}catch(e){}fim(null);};
   x.send();
  }
- atualizar();etsTimer=setInterval(atualizar,700);
+ atualizar();
  var btns=document.getElementsByClassName('etsBtn');
  for(var i=0;i<btns.length;i++)(function(bt){
   var ultimo=0,ultimoTouch=0;
@@ -916,11 +925,11 @@ function desenharEts(){
    var acao=bt.getAttribute('data-acao');
    if(!etsTele||!etsTele.foco){var m0=document.getElementById('etsMsg');if(m0)m0.textContent='comando descartado: jogo fora de foco';return;}
    bt.style.background='#ffffff';bt.style.color='#1a1006';
-   setTimeout(atualizar,300);
+   setTimeout(atualizar,120);
    postJson('api/ets',{acao:acao,enviadoEm:Date.now()},function(r){
     var msg=document.getElementById('etsMsg');
     if(msg)msg.textContent=(r&&r.ok)?'':((r&&r.mensagem)||'sem resposta do notebook');
-    setTimeout(atualizar,350);
+    setTimeout(atualizar,150);
    });
   }
   bt.addEventListener('touchstart',agir);bt.addEventListener('touchend',function(e){e.stopPropagation();if(e.preventDefault)e.preventDefault();});bt.addEventListener('click',agir);
