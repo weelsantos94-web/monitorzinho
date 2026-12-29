@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>MonitorzinhoAgente</AssemblyName>
+    <RootNamespace>MonitorzinhoAgente</RootNamespace>
+    <Version>1.0.0</Version>
+    <!-- Sem pacotes NuGet: so biblioteca padrao + WinRT do Windows.
+         Build auditavel e sem dependencia escondida. -->
+  </PropertyGroup>
+</Project>

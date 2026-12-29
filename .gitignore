@@ -1,0 +1,23 @@
+# Dados locais do notebook: nunca vao pro GitHub.
+config.json
+creditos.json
+creditos.txt
+ets.json
+voz-status.json
+atalhos.json
+atalhos.js
+album.txt
+localizacao.txt
+obs.json
+eventos.jsonl
+gaming.json
+fotos.js
+rotina.js
+mapa.jpg
+mapa-tiles/
+agente.log
+ets-erro.txt
+atualizacao.log
+dist/
+bin/
+obj/
