@@ -1134,8 +1134,20 @@ function Ler-TelemetriaEts {
     $b = $null; $ultimoErro = $null; $nomeUsado = ''
     try {
         if (-not $script:EtsMmfPronto) {
-            Add-Type -AssemblyName System.IO.MemoryMappedFiles -ErrorAction Stop
-            $script:EtsMmfPronto = $true
+            # Uma vez so: se o tipo ja existe (assembly ja carregado), nao
+            # chamar Add-Type de novo - era o "Nao e possivel adicionar o
+            # tipo. O assembly..." vazando na tela.
+            if (-not ('System.IO.MemoryMappedFiles.MemoryMappedFile' -as [type])) {
+                try { Add-Type -AssemblyName System.IO.MemoryMappedFiles -ErrorAction Stop }
+                catch {
+                    if (-not ('System.IO.MemoryMappedFiles.MemoryMappedFile' -as [type])) {
+                        try { Add-Type -AssemblyName System.Core -ErrorAction Stop } catch {}
+                    }
+                }
+            }
+            if ('System.IO.MemoryMappedFiles.MemoryMappedFile' -as [type]) {
+                $script:EtsMmfPronto = $true
+            } else { throw 'leitor de telemetria nao carregou' }
         }
         # OpenExisting(nome) pede leitura+ESCRITA e o plugin pode negar (erro
         # lendo telemetria). Pedir so leitura. Tentar variantes de nome.
@@ -1203,8 +1215,9 @@ function Ler-TelemetriaEts {
             $resultado['detalhe'] = 'memoria SCSTelemetry nao existe: plugin nao carregou ou SDK nao aceito'
         } else {
             $resultado['motivo'] = 'erro lendo telemetria'
-            $msg = [string]$exc.Message; if ($msg.Length -gt 140) { $msg = $msg.Substring(0, 140) }
-            $resultado['detalhe'] = ($tipo + ': ' + $msg)
+            # Tela recebe so mensagem curta e honesta; detalhe tecnico
+            # completo vai pro ets-erro.txt (Registrar-EtsErro abaixo).
+            $resultado['detalhe'] = 'leitor de telemetria falhou no notebook'
         }
         Registrar-EtsErro ($tipo + ': ' + [string]$exc.Message + ' | jogoRodando=' + $resultado.jogoRodando)
     }

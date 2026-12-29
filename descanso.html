@@ -773,16 +773,16 @@ function desenharEts(){
  var ind=function(id,rot){return '<span id="ind-'+id+'" style="display:inline-block;padding:8px 14px;margin:0 5px 6px 0;border-radius:16px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.35);font-size:20px;font-weight:800;border:2px solid rgba(255,255,255,.12)">'+rot+' <span id="ind-'+id+'-nivel" style="font-weight:400;font-size:17px"></span></span>';};
  var b=document.getElementById('beta');b.className='gamer semTrilho etsFull';
  document.getElementById('betaTitulo').style.display='none';document.getElementById('betaSub').style.display='none';
- document.getElementById('betaGrade').innerHTML='<div style="width:100%;height:748px;overflow:hidden;position:relative">'+
+ document.getElementById('betaGrade').innerHTML='<div id="etsEscala" style="width:1232px;height:748px;overflow:hidden;position:relative;-webkit-transform-origin:0 0;transform-origin:0 0">'+
  '<div style="height:52px;overflow:hidden">'+
   '<span id="etsPonto" style="display:inline-block;width:20px;height:20px;border-radius:50%;background:#ff5252;vertical-align:middle;margin:14px 10px 0 4px"></span>'+
   '<span id="etsStatusTxt" style="font-size:20px;opacity:.8;vertical-align:middle">conferindo o jogo…</span>'+
   '<button id="etsFechar" style="float:right;width:58px;height:48px;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.25);border-radius:14px;color:#fff;font-size:26px;font-weight:800">✕</button>'+
  '</div>'+
- '<div style="overflow:hidden;height:412px;position:relative;clear:both">'+
+ '<div style="overflow:hidden;height:392px;position:relative;clear:both">'+
   '<div style="float:left;width:33%;text-align:center;padding-top:6px;box-sizing:border-box">'+
-   '<div style="width:380px;height:380px;max-width:96%;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 42%,#2a1a08,#120b04 72%);border:7px solid #ff9a3c;box-sizing:border-box;padding-top:84px">'+
-   '<div id="etsVel" style="font-size:132px;font-weight:800;line-height:1;color:#ffb020">--</div>'+
+   '<div style="width:360px;height:360px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 42%,#2a1a08,#120b04 72%);border:7px solid #ff9a3c;box-sizing:border-box;padding-top:72px">'+
+   '<div id="etsVel" style="font-size:120px;font-weight:800;line-height:1;color:#ffb020">--</div>'+
    '<div style="font-size:26px;opacity:.75;letter-spacing:3px">km/h</div></div></div>'+
   '<div style="float:left;width:41%;padding:10px 18px 0 18px;box-sizing:border-box">'+
    '<div style="font-size:21px;opacity:.75;letter-spacing:2px">ROTAÇÃO <span id="etsRpmTxt" style="float:right;opacity:1;color:#ffb020;font-weight:800">-- rpm</span></div>'+
@@ -800,10 +800,13 @@ function desenharEts(){
    '<div id="etsDano" style="font-size:23px;opacity:.85"></div>'+
   '</div>'+
  '</div>'+
- '<div style="text-align:center;height:54px;padding-top:6px;clear:both;position:relative;overflow:hidden">'+ind('motor','MOTOR')+ind('freio','FREIO')+ind('luzes','LUZES')+ind('farol','ALTO')+ind('setaE','◀ SETA')+ind('setaD','SETA ▶')+ind('limpador','LIMPADOR')+ind('reboque','REBOQUE')+'</div>'+
- '<div style="overflow:hidden;clear:both;position:relative;height:112px">'+botoes.map(function(bt){
-  return '<button class="etsBtn" data-acao="'+bt[0]+'" style="width:11.6%;height:112px;margin:0 .9% 0 0;float:left;background:linear-gradient(180deg,#3a2a12,#1d1306);border:3px solid #ff9a3c;border-radius:18px;color:#ffd9a8;font-size:21px;font-weight:800;padding:4px;box-sizing:border-box">'+bt[1]+'</button>';}).join('')+
+ '<div style="text-align:center;height:46px;padding-top:4px;clear:both;position:relative;overflow:hidden">'+ind('setaE','◀ SETA')+ind('luzes','LUZES')+ind('setaD','SETA ▶')+'</div>'+
+ '<div style="overflow:hidden;clear:both;position:relative;height:100px">'+botoes.map(function(bt){
+  return '<button class="etsBtn" data-acao="'+bt[0]+'" style="width:11.6%;height:100px;margin:0 .9% 0 0;float:left;background:linear-gradient(180deg,#3a2a12,#1d1306);border:3px solid #ff9a3c;border-radius:18px;color:#ffd9a8;font-size:21px;font-weight:800;padding:4px;box-sizing:border-box">'+bt[1]+'</button>';}).join('')+
  '</div><div id="etsMsg" style="font-size:21px;text-align:center;height:30px;opacity:.9;margin-top:6px"></div></div>';
+ var escEts=Math.min((window.innerWidth-48)/1232,(window.innerHeight-32)/748);if(escEts>1)escEts=1;
+ var caixaEts=document.getElementById('etsEscala');
+ if(caixaEts){caixaEts.style.webkitTransform='scale('+escEts+')';caixaEts.style.transform='scale('+escEts+')';}
  var fechar=document.getElementById('etsFechar'), fechou=0;
  function sair(e){e.stopPropagation();if(e.preventDefault)e.preventDefault();
   var agora=Date.now();if(agora-fechou<450)return;fechou=agora;ultimoToque=agora;etsParar();
