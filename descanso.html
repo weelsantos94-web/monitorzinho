@@ -303,7 +303,7 @@ function clima(){
   document.getElementById('climaSubIni').textContent=(c.descricao||'')+(c.maxima?' · máx '+Math.round(c.maxima)+'° · mín '+Math.round(c.minima)+'°':'')+(c.chuva?' · chuva '+c.chuva:'');
  });
 }
-clima(); setInterval(clima,300000);
+clima(); setInterval(clima,120000);
 var tocando=false, falhasMusica=0, ultimaMusica=null, ultimaCapa='';
 function musica(){
  if(telaAtual==='ets'||gamingJogo==='ets')return;

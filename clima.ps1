@@ -23,7 +23,7 @@ function Clima-Tela-Json {
               '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7'
             $script:ClimaTelaJson = (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 5).Content
             $script:ClimaTelaVelho = $false
-            $script:ClimaTelaProxima = (Get-Date).AddMinutes(10)
+            $script:ClimaTelaProxima = (Get-Date).AddMinutes(2)
         } catch {
             # Mantem o ultimo dado bom e tenta de novo em 1 min.
             $script:ClimaTelaVelho = $true
