@@ -771,42 +771,46 @@ function etsParar(){if(etsTimer){clearTimeout(etsTimer);clearInterval(etsTimer);
 function desenharEts(){
  etsParar();
  trilhoMostrar(false);
+ // Tela principal ETS (v9.59): dois relogios, barras abaixo, sem buzina/reboque.
+ // Arquitetura pronta p/ mais telas: botoes sao dados (acao+rotulo); servidor
+ // ja aceita as acoes das proximas telas (piloto, retarder etc).
  var botoes=[['motor','MOTOR'],['freio','FREIO MÃO'],['luzes','LUZES'],['farol','FAROL ALTO'],
-             ['limpador','LIMPADOR'],['buzina','BUZINA'],['reboque','REBOQUE'],['camera','CÂMERA']];
- var ind=function(id,rot){return '<span id="ind-'+id+'" style="display:inline-block;padding:8px 14px;margin:0 5px 6px 0;border-radius:16px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.35);font-size:20px;font-weight:800;border:2px solid rgba(255,255,255,.12)">'+rot+' <span id="ind-'+id+'-nivel" style="font-weight:400;font-size:17px"></span></span>';};
+             ['limpador','LIMPADOR ⟳'],
+             ['camMenos','CAM −'],['cabine','CABINE'],['camMais','CAM +']];
+ var relogio=function(id,rot,unidade,cor){
+  return '<div style="width:340px;height:340px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 42%,#2a1a08,#120b04 72%);border:7px solid '+cor+';box-sizing:border-box;padding-top:64px;text-align:center">'+
+  '<div style="font-size:19px;opacity:.7;letter-spacing:3px">'+rot+'</div>'+
+  '<div id="'+id+'" style="font-size:118px;font-weight:800;line-height:1.05;color:'+cor+'">--</div>'+
+  '<div style="font-size:24px;opacity:.75;letter-spacing:3px">'+unidade+'</div>'+
+  '<div style="width:200px;height:14px;margin:14px auto 0;background:rgba(255,255,255,.12);border-radius:7px;overflow:hidden"><div id="'+id+'Barra" style="height:14px;width:0;background:'+cor+';border-radius:7px"></div></div></div>';};
+ var barra=function(id,rot,cor){
+  return '<div style="float:left;width:18.4%;margin-right:2%;box-sizing:border-box"><div style="font-size:17px;opacity:.75;letter-spacing:1px">'+rot+' <span id="dg-'+id+'-txt" style="float:right;color:#ffb020;font-weight:800">--</span></div>'+
+  '<div style="height:16px;background:rgba(255,255,255,.12);border-radius:8px;margin-top:4px;overflow:hidden"><div id="dg-'+id+'" style="height:16px;width:0;background:'+cor+';border-radius:8px"></div></div></div>';};
  var b=document.getElementById('beta');b.className='gamer semTrilho etsFull';
  document.getElementById('betaTitulo').style.display='none';document.getElementById('betaSub').style.display='none';
  document.getElementById('betaGrade').innerHTML='<div id="etsEscala" style="width:1232px;height:748px;overflow:hidden;position:absolute;left:50%;top:50%;margin-left:-616px;margin-top:-374px;-webkit-transform-origin:50% 50%;transform-origin:50% 50%">'+
  '<div style="height:52px;overflow:hidden">'+
   '<span id="etsPonto" style="display:inline-block;width:20px;height:20px;border-radius:50%;background:#ff5252;vertical-align:middle;margin:14px 10px 0 4px"></span>'+
   '<span id="etsStatusTxt" style="font-size:20px;opacity:.8;vertical-align:middle">conferindo o jogo…</span>'+
+  '<span id="etsInfo" style="font-size:20px;opacity:.65;margin-left:24px;vertical-align:middle"></span>'+
   '<button id="etsFechar" style="float:right;width:58px;height:48px;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.25);border-radius:14px;color:#fff;font-size:26px;font-weight:800">✕</button>'+
  '</div>'+
- '<div style="overflow:hidden;height:470px;position:relative;clear:both">'+
-  '<div style="float:left;width:33%;text-align:center;padding-top:34px;box-sizing:border-box">'+
-   '<div style="width:392px;height:392px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 42%,#2a1a08,#120b04 72%);border:7px solid #ff9a3c;box-sizing:border-box;padding-top:86px">'+
-   '<div id="etsVel" style="font-size:138px;font-weight:800;line-height:1;color:#ffb020">--</div>'+
-   '<div style="font-size:26px;opacity:.75;letter-spacing:3px">km/h</div></div></div>'+
-  '<div style="float:left;width:41%;padding:26px 18px 0 18px;box-sizing:border-box">'+
-   '<div style="font-size:21px;opacity:.75;letter-spacing:2px">ROTAÇÃO <span id="etsRpmTxt" style="float:right;opacity:1;color:#ffb020;font-weight:800">-- rpm</span></div>'+
-   '<div style="height:26px;background:rgba(255,255,255,.12);border-radius:13px;margin:7px 0 16px;overflow:hidden"><div id="etsRpm" style="height:26px;width:0;background:#ff9a3c;border-radius:13px"></div></div>'+
-   '<div style="font-size:21px;opacity:.75;letter-spacing:2px">COMBUSTÍVEL <span id="etsFuelTxt" style="float:right;opacity:1;color:#ffb020;font-weight:800">--</span></div>'+
-   '<div style="height:26px;background:rgba(255,255,255,.12);border-radius:13px;margin:7px 0 14px;overflow:hidden"><div id="etsFuel" style="height:26px;width:0;background:#ffd400;border-radius:13px"></div></div>'+
-   '<div id="etsInfo" style="font-size:22px;opacity:.9;line-height:1.3;height:58px;overflow:hidden">sem telemetria — abra o jogo e aceite o SDK</div>'+
-   '<div style="font-size:17px;opacity:.65;letter-spacing:2px;margin-top:4px">POSIÇÃO <span id="etsPos" style="float:right;letter-spacing:0">—</span></div>'+
-   '<canvas id="etsGps" width="456" height="128" style="display:block;width:100%;height:128px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:14px;margin-top:5px"></canvas>'+
-   '<div style="font-size:15px;opacity:.5;margin-top:3px">rastro da posição do caminhão · o jogo não entrega a rota</div>'+
-  '</div>'+
-  '<div style="float:right;width:24%;text-align:center;padding-top:30px;box-sizing:border-box">'+
+ '<div style="overflow:hidden;height:356px;position:relative;clear:both">'+
+  '<div style="float:left;width:36%;box-sizing:border-box">'+relogio('etsVel','VELOCIDADE','km/h','#ffb020')+'</div>'+
+  '<div style="float:left;width:28%;text-align:center;padding-top:52px;box-sizing:border-box">'+
    '<div style="font-size:21px;opacity:.75;letter-spacing:3px">MARCHA</div>'+
-   '<div id="etsMarcha" style="font-size:196px;font-weight:800;line-height:1.05;color:#fff">-</div>'+
-   '<div id="etsDano" style="font-size:23px;opacity:.85"></div><div id="etsDesgaste" style="font-size:16px;opacity:.55;line-height:1.35;margin-top:4px"></div>'+
-  '</div>'+
+   '<div id="etsMarcha" style="font-size:190px;font-weight:800;line-height:1.05;color:#fff">-</div>'+
+   '<div id="etsPos" style="font-size:17px;opacity:.55"></div></div>'+
+  '<div style="float:right;width:36%;box-sizing:border-box">'+relogio('etsRpmNum','ROTAÇÃO','rpm','#ff9a3c')+'</div>'+
  '</div>'+
- '<div style="text-align:center;height:54px;padding-top:6px;clear:both;position:relative;overflow:hidden">'+ind('setaE','◀ SETA')+ind('luzes','LUZES')+ind('setaD','SETA ▶')+'</div>'+
- '<div style="overflow:hidden;clear:both;position:relative;height:128px">'+botoes.map(function(bt){
-  return '<button class="etsBtn" data-acao="'+bt[0]+'" style="width:11.6%;height:128px;margin:0 .9% 0 0;float:left;background:linear-gradient(180deg,#3a2a12,#1d1306);border:3px solid #ff9a3c;border-radius:18px;color:#ffd9a8;font-size:21px;font-weight:800;padding:4px;box-sizing:border-box">'+bt[1]+'</button>';}).join('')+
- '</div><div id="etsMsg" style="font-size:21px;text-align:center;height:38px;opacity:.9;margin-top:6px"></div></div>';
+ '<div style="clear:both;padding:10px 8px 0 8px;box-sizing:border-box">'+
+  '<div style="font-size:20px;opacity:.8;letter-spacing:2px">COMBUSTÍVEL <span id="etsFuelTxt" style="float:right;color:#ffd400;font-weight:800;letter-spacing:0">--</span></div>'+
+  '<div style="height:24px;background:rgba(255,255,255,.12);border-radius:12px;margin:5px 0 12px;overflow:hidden"><div id="etsFuel" style="height:24px;width:0;background:#ffd400;border-radius:12px"></div></div>'+
+  '<div style="overflow:hidden">'+barra('motor','MOTOR','#00e676')+barra('transmissao','CÂMBIO','#40c4ff')+barra('cabine','CABINE','#ffd400')+barra('chassi','CHASSI','#ff9a3c')+barra('rodas','RODAS','#ff5252')+'</div>'+
+ '</div>'+
+ '<div style="overflow:hidden;clear:both;position:relative;height:118px;margin-top:14px">'+botoes.map(function(bt){
+  return '<button class="etsBtn" data-acao="'+bt[0]+'" style="width:11.6%;height:118px;margin:0 .9% 0 0;float:left;background:linear-gradient(180deg,#3a2a12,#1d1306);border:3px solid #ff9a3c;border-radius:18px;color:#ffd9a8;font-size:20px;font-weight:800;padding:4px;box-sizing:border-box">'+bt[1]+'</button>';}).join('')+
+ '</div><div id="etsMsg" style="font-size:21px;text-align:center;height:34px;opacity:.9;margin-top:4px"></div></div>';
  var escEts=Math.min(window.innerWidth/1232,window.innerHeight/748);
  var caixaEts=document.getElementById('etsEscala');
  if(caixaEts){caixaEts.style.webkitTransform='scale('+escEts+')';caixaEts.style.transform='scale('+escEts+')';}
@@ -817,32 +821,12 @@ function desenharEts(){
   if(gamingJogo==='ets'){gamingJogo=null;desenharGaming();}
   else mostrarMenuTelas();}
  fechar.addEventListener('touchend',sair);fechar.addEventListener('click',sair);
- var trilha=[];
- function desenharGps(t){
-  var cv=document.getElementById('etsGps');if(!cv||!cv.getContext)return;
-  var ctx=cv.getContext('2d');ctx.clearRect(0,0,456,128);
-  if(!t||!t.ativo||t.posX==null){trilha=[];return;}
-  var ult=trilha[trilha.length-1];
-  if(ult&&Math.abs(ult[0]-t.posX)<=2&&Math.abs(ult[1]-t.posZ)<=2)return;
-  trilha.push([t.posX,t.posZ]);if(trilha.length>160)trilha.shift();
-  var minX=1e18,maxX=-1e18,minZ=1e18,maxZ=-1e18,i;
-  for(i=0;i<trilha.length;i++){minX=Math.min(minX,trilha[i][0]);maxX=Math.max(maxX,trilha[i][0]);minZ=Math.min(minZ,trilha[i][1]);maxZ=Math.max(maxZ,trilha[i][1]);}
-  var esc=Math.min(416/Math.max(40,maxX-minX),88/Math.max(20,maxZ-minZ));
-  ctx.strokeStyle='#ff9a3c';ctx.lineWidth=3;ctx.beginPath();
-  for(i=0;i<trilha.length;i++){var x=228+(trilha[i][0]-(minX+maxX)/2)*esc,y=64+(trilha[i][1]-(minZ+maxZ)/2)*esc;
-   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
-  ctx.stroke();
-  var lx=228+(t.posX-(minX+maxX)/2)*esc,ly=64+(t.posZ-(minZ+maxZ)/2)*esc;
-  ctx.fillStyle='#00e676';ctx.beginPath();ctx.arc(lx,ly,7,0,6.3);ctx.fill();
- }
- function acender(id,ligado,cor,nivel){
-  var e=document.getElementById('ind-'+id);if(!e)return;
-  e.style.background=ligado?(cor||'#ffb020'):'rgba(255,255,255,.07)';
-  e.style.color=ligado?'#1a1006':'rgba(255,255,255,.35)';
-  e.style.borderColor=ligado?(cor||'#ffb020'):'rgba(255,255,255,.12)';
-  var n=document.getElementById('ind-'+id+'-nivel');if(n)n.textContent=nivel||'';
- }
+ // Pintura barata: so toca o DOM quando o valor muda (tablet antigo).
+ var ultimoPintado={};
+ function setTxt(id,v){if(ultimoPintado[id]===v)return;ultimoPintado[id]=v;var e=document.getElementById(id);if(e)e.textContent=v;}
+ function setBarra(id,pct){pct=Math.round(Math.max(0,Math.min(100,pct)));if(ultimoPintado[id]===pct)return;ultimoPintado[id]=pct;var e=document.getElementById(id);if(e)e.style.width=pct+'%';}
  function pintarBtn(acao,ligado){
+  if(ultimoPintado['btn-'+acao]===ligado)return;ultimoPintado['btn-'+acao]=ligado;
   var bs=document.getElementsByClassName('etsBtn');
   for(var i=0;i<bs.length;i++)if(bs[i].getAttribute('data-acao')===acao){
    bs[i].style.background=ligado?'#ffb020':'linear-gradient(180deg,#3a2a12,#1d1306)';
@@ -851,55 +835,40 @@ function desenharEts(){
  function pintar(t){
   etsTele=t;
   var ponto=document.getElementById('etsPonto');if(!ponto)return;
-  var txt=document.getElementById('etsStatusTxt');
   if(!t||!t.ativo){
    ponto.style.background='#ff5252';
-   txt.textContent=!t?'sem resposta do notebook':(t.motivo||(t.foco?'jogo aberto, sem telemetria — aceite o SDK':'não conectado'));
-   document.getElementById('etsVel').textContent='--';
-   document.getElementById('etsMarcha').textContent='-';
-   document.getElementById('etsRpm').style.width='0';
-   document.getElementById('etsFuel').style.width='0';
-   document.getElementById('etsRpmTxt').textContent='-- rpm';
-   document.getElementById('etsFuelTxt').textContent='--';
-   document.getElementById('etsInfo').textContent=(t&&t.detalhe?t.detalhe+' · ':'')+'botões só com jogo em foco, sem feedback de estado';
-   document.getElementById('etsDano').textContent='';document.getElementById('etsDesgaste').textContent='';
-   document.getElementById('etsPos').textContent='—';
-   desenharGps(null);
-   ['motor','freio','luzes','farol','setaE','setaD','limpador','reboque'].forEach(function(id){acender(id,false);});
-   ['motor','freio','luzes','farol','limpador','reboque'].forEach(function(a){pintarBtn(a,false);});
+   setTxt('etsStatusTxt',!t?'sem resposta do notebook':(t.motivo||(t.foco?'jogo aberto, sem telemetria — aceite o SDK':'não conectado')));
+   setTxt('etsVel','--');setTxt('etsRpmNum','--');setTxt('etsMarcha','-');
+   setBarra('etsVelBarra',0);setBarra('etsRpmNumBarra',0);setBarra('etsFuel',0);
+   setTxt('etsFuelTxt','--');setTxt('etsInfo','botões só com jogo em foco, sem feedback de estado');setTxt('etsPos','');
+   ['motor','transmissao','cabine','chassi','rodas'].forEach(function(id){setBarra('dg-'+id,0);setTxt('dg-'+id+'-txt','--');});
+   ['motor','freio','luzes','farol','limpador'].forEach(function(a){pintarBtn(a,false);});
    return;
   }
   ponto.style.background=t.foco?'#00e676':'#ff5252';
-  txt.textContent=t.pausado?'jogo pausado':(t.foco?'conectado':'fora de foco no PC');
-  document.getElementById('etsVel').textContent=Math.round(Math.abs(t.velocidadeKmh||0));
-  var m=t.marcha;document.getElementById('etsMarcha').textContent=(m===0?'N':(m<0?'R'+Math.abs(m):m));
+  setTxt('etsStatusTxt',t.pausado?'jogo pausado':(t.foco?'conectado':'fora de foco no PC'));
+  var vel=Math.round(Math.abs(t.velocidadeKmh||0));
+  setTxt('etsVel',vel);setBarra('etsVelBarra',vel/1.4);
   var rpmMax=t.rpmMax>0?t.rpmMax:2500;
-  document.getElementById('etsRpm').style.width=Math.max(0,Math.min(100,(t.rpm||0)/rpmMax*100))+'%';
-  document.getElementById('etsRpmTxt').textContent=Math.round(t.rpm||0)+' rpm';
-  if(t.combustivelCap>0){
-   document.getElementById('etsFuel').style.width=Math.max(0,Math.min(100,t.combustivel/t.combustivelCap*100))+'%';
-   document.getElementById('etsFuelTxt').textContent=Math.round(t.combustivel)+' / '+Math.round(t.combustivelCap)+' L';
-  }
+  setTxt('etsRpmNum',Math.round((t.rpm||0)/100)/10);setBarra('etsRpmNumBarra',(t.rpm||0)/rpmMax*100);
+  var m=t.marcha;setTxt('etsMarcha',(m===0?'N':(m<0?'R'+Math.abs(m):m)));
+  if(t.combustivelCap>0){setBarra('etsFuel',t.combustivel/t.combustivelCap*100);
+   setTxt('etsFuelTxt',Math.round(t.combustivel)+' / '+Math.round(t.combustivelCap)+' L');}
   var info=[];
   if(t.caminhao)info.push(t.caminhao);
   if(t.carga)info.push('carga: '+t.carga+(t.destino?' → '+t.destino:''));
   else if(t.destino)info.push('destino: '+t.destino);
-  document.getElementById('etsInfo').textContent=info.join(' · ')||'telemetria ativa';
-  document.getElementById('etsDano').textContent=(t.dano!=null)?('desgaste máx '+Math.round(t.dano*100)+'%'):'';
-  var dg=t.desgaste,rotDg=[['motor','motor'],['transmissao','câmbio'],['cabine','cabine'],['chassi','chassi'],['rodas','rodas']],partesDg=[];
-  if(dg)for(var di=0;di<rotDg.length;di++)if(dg[rotDg[di][0]]!=null)partesDg.push(rotDg[di][1]+' '+Math.round(dg[rotDg[di][0]]*100)+'%');
-  document.getElementById('etsDesgaste').textContent=partesDg.join(' · ');
-  document.getElementById('etsPos').textContent=(t.posX!=null)?(Math.round(t.posX)+', '+Math.round(t.posZ)):'—';
-  desenharGps(t);
+  setTxt('etsInfo',info.join(' · '));
+  setTxt('etsPos',(t.posX!=null)?('posição '+Math.round(t.posX)+', '+Math.round(t.posZ)):'');
+  var dg=t.desgaste;
+  ['motor','transmissao','cabine','chassi','rodas'].forEach(function(id){
+   var v=dg?dg[id]:null;
+   if(v==null){setBarra('dg-'+id,0);setTxt('dg-'+id+'-txt','--');}
+   else{setBarra('dg-'+id,v*100);setTxt('dg-'+id+'-txt',Math.round(v*100)+'%');}});
   var nivelLuz=(t.luzNivel!=null)?t.luzNivel:(t.farolAlto?3:(t.luzes?2:0));
-  var nomeLuz=['desligada','lanterna','baixo','alto'][nivelLuz]||'';
-  acender('motor',!!t.motor,'#00e676');acender('freio',!!t.freio,'#ff5252');
-  acender('luzes',nivelLuz>0,'#ffb020',nomeLuz);acender('farol',!!t.farolAlto,'#40c4ff');
-  acender('setaE',!!t.setaEsq,'#00e676');acender('setaD',!!t.setaDir,'#00e676');
-  acender('limpador',!!t.limpador,'#40c4ff',t.limpador?'ligado':'desligado');acender('reboque',!!t.reboque,'#ffd400');
   pintarBtn('motor',!!t.motor);pintarBtn('freio',!!t.freio);
   pintarBtn('luzes',nivelLuz>0);pintarBtn('farol',!!t.farolAlto);
-  pintarBtn('limpador',!!t.limpador);pintarBtn('reboque',!!t.reboque);
+  pintarBtn('limpador',!!t.limpador);
  }
  var etsBuscando=false;
  function agendarEts(ms){if(etsTimer)clearTimeout(etsTimer);etsTimer=setTimeout(atualizar,ms);}
@@ -907,13 +876,16 @@ function desenharEts(){
   if(telaAtual!=='ets'&&gamingJogo!=='ets'){etsParar();return;}
   if(etsBuscando)return;etsBuscando=true;
   var x=new XMLHttpRequest();x.open('GET','api/ets/telemetria',true);x.timeout=1200;
-  function fim(t){etsBuscando=false;pintar(t);agendarEts(150);}
+  function fim(t){etsBuscando=false;pintar(t);agendarEts(120);}
   x.onreadystatechange=function(){if(x.readyState===4){try{fim(JSON.parse(x.responseText));}catch(e){fim(null);}}};
   x.onerror=function(){fim(null);};
   x.ontimeout=function(){try{x.abort();}catch(e){}fim(null);};
   x.send();
  }
  atualizar();
+ // Camera sem voltas: indice 1..8 lembrado aqui, CAM-/CAM+ mandam a tecla
+ // direta da camera (1 cabine, 2 externa, 3 cima...), CABINE volta pra 1.
+ var camAtual=1;
  var btns=document.getElementsByClassName('etsBtn');
  for(var i=0;i<btns.length;i++)(function(bt){
   var ultimo=0,ultimoTouch=0;
@@ -921,15 +893,18 @@ function desenharEts(){
    var agora=Date.now();
    if(e.type==='touchstart')ultimoTouch=agora;
    if(e.type==='click'&&agora-ultimoTouch<1500)return;
-   if(agora-ultimo<900)return;ultimo=agora;ultimoToque=agora;
+   if(agora-ultimo<700)return;ultimo=agora;ultimoToque=agora;
    var acao=bt.getAttribute('data-acao');
+   if(acao==='camMais'){camAtual=Math.min(8,camAtual+1);acao='camera'+camAtual;}
+   else if(acao==='camMenos'){camAtual=Math.max(1,camAtual-1);acao='camera'+camAtual;}
+   else if(acao==='cabine'){camAtual=1;acao='camera1';}
    if(!etsTele||!etsTele.foco){var m0=document.getElementById('etsMsg');if(m0)m0.textContent='comando descartado: jogo fora de foco';return;}
    bt.style.background='#ffffff';bt.style.color='#1a1006';
-   setTimeout(atualizar,120);
+   ultimoPintado['btn-'+bt.getAttribute('data-acao')]=null;
    postJson('api/ets',{acao:acao,enviadoEm:Date.now()},function(r){
     var msg=document.getElementById('etsMsg');
     if(msg)msg.textContent=(r&&r.ok)?'':((r&&r.mensagem)||'sem resposta do notebook');
-    setTimeout(atualizar,150);
+    agendarEts(80);
    });
   }
   bt.addEventListener('touchstart',agir);bt.addEventListener('touchend',function(e){e.stopPropagation();if(e.preventDefault)e.preventDefault();});bt.addEventListener('click',agir);

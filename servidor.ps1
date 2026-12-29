@@ -1034,9 +1034,18 @@ function Tabela-Ets {
         $mt = (Get-Item -LiteralPath $arqCache).LastWriteTimeUtc
         if ($mt -eq $script:EtsTabelaMtime) { return $script:EtsTabelaCache }
     }
+    # Teclas padrao ETS2 (VK). Tela principal usa motor..camera8; o resto
+    # ja fica pronto pras proximas telas ETS. Setas/retarder usam VK de
+    # pontuacao US ([ ] ; '): em teclado ABNT podem cair em outra tecla -
+    # se nao responder, ajustar o codigo no ets.json local.
     $padrao = [ordered]@{
         motor = 0x45; freio = 0x20; luzes = 0x4C; farol = 0x4B
         limpador = 0x50; buzina = 0x48; reboque = 0x54; camera = 0x39
+        setaE = 0xDB; setaD = 0xDD; alerta = 0x46; giroflex = 0x4F
+        piloto = 0x43; freioMotor = 0x42; retarderMais = 0xBA; retarderMenos = 0xDE
+        eixo = 0x55; diferencial = 0x56; mapa = 0x4D; painel = 0x49; ativar = 0x0D
+        camera1 = 0x31; camera2 = 0x32; camera3 = 0x33; camera4 = 0x34
+        camera5 = 0x35; camera6 = 0x36; camera7 = 0x37; camera8 = 0x38
     }
     $arq = Join-Path $Pasta 'ets.json'
     if (-not (Test-Path -LiteralPath $arq)) {
@@ -1051,6 +1060,7 @@ function Tabela-Ets {
             if ($null -ne $dados.$chave) { $padrao[$chave] = [int]$dados.$chave }
         }
     } catch {}
+    try { Set-Content -LiteralPath $arq -Value ($padrao | ConvertTo-Json) -Encoding UTF8 } catch {}
     if ($padrao['camera'] -eq 0x43) {
         $padrao['camera'] = 0x39
         try { Set-Content -LiteralPath $arq -Value ($padrao | ConvertTo-Json) -Encoding UTF8 } catch {}
