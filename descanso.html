@@ -1077,7 +1077,8 @@ setInterval(function(){
  if(telaAtual==='menu'){if(ocioso>60*1000)irPara('standby');return;}
  var idx=STANDBY.indexOf(telaAtual);
  if(idx<0)return; // manual travada: nunca gira
- if(ocioso<5*60*1000)return;
+ var espera=(telaAtual==='descanso')?2*60*1000:60*1000;
+ if(ocioso<espera)return;
  var prox=STANDBY[(idx+1)%STANDBY.length];
  if(prox==='descanso')irPara('standby');
  else{var t=TELAS.filter(function(x){return x.id===prox;})[0];mostrarBeta(t);}
