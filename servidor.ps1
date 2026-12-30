@@ -1345,7 +1345,9 @@ function Estado-Gaming {
     }
 }
 
-# --- OBS websocket v5 (v9.52): conexao curta, cache, senha local ---
+# --- OBS websocket v5 (v9.63): 2 conexoes por leitura, cache 15s, senha local ---
+# Antes: 1 conexao por entrada de audio a cada 5s = conectando/desconectando
+# sem parar. Agora volume/mudo de todas vao numa conexao so (chave unica).
 $script:ObsCache = $null
 $script:ObsCacheQuando = [DateTime]::MinValue
 function Config-Obs {
@@ -1419,8 +1421,9 @@ function Obs-Pedidos($Pedidos) {
             if ($pedido.dados) { $msg.d.requestData = $pedido.dados }
             Obs-Enviar $ws $msg
             do { $resp = Obs-Receber $ws } while ($resp.op -ne 7 -or $resp.d.requestId -ne $id)
-            if ($resp.d.requestStatus.result) { $respostas[$pedido.tipo] = $resp.d.responseData }
-            else { $respostas[$pedido.tipo] = $null }
+            $chave = $(if ($pedido.chave) { [string]$pedido.chave } else { $pedido.tipo })
+            if ($resp.d.requestStatus.result) { $respostas[$chave] = $resp.d.responseData }
+            else { $respostas[$chave] = $null }
         }
         return $respostas
     } catch {
@@ -1430,7 +1433,7 @@ function Obs-Pedidos($Pedidos) {
     }
 }
 function Estado-Obs {
-    if ($script:ObsCache -and ((Get-Date) - $script:ObsCacheQuando).TotalSeconds -lt 4) {
+    if ($script:ObsCache -and ((Get-Date) - $script:ObsCacheQuando).TotalSeconds -lt 15) {
         return $script:ObsCache
     }
     $r = Obs-Pedidos @(
@@ -1455,24 +1458,22 @@ function Estado-Obs {
     }
     $entradas = @()
     if ($r.GetInputList -and $r.GetInputList.inputs) {
-        $pedidosVol = @()
-        foreach ($inp in @($r.GetInputList.inputs)) {
-            $pedidosVol += @{ tipo = 'GetInputVolume'; dados = @{ inputName = [string]$inp.inputName } }
-            $pedidosVol += @{ tipo = 'GetInputMute'; dados = @{ inputName = [string]$inp.inputName } }
+        $pedidosVol = @(); $nomes = @()
+        foreach ($inp in @($r.GetInputList.inputs | Select-Object -First 12)) {
+            $nome = [string]$inp.inputName; $nomes += $nome
+            $pedidosVol += @{ tipo = 'GetInputVolume'; chave = ('vol|' + $nome); dados = @{ inputName = $nome } }
+            $pedidosVol += @{ tipo = 'GetInputMute'; chave = ('mudo|' + $nome); dados = @{ inputName = $nome } }
         }
-        # GetInputVolume/Mute repetidos: Obs-Pedidos indexa por tipo, entao
-        # busca um por vez pra nao sobrescrever.
-        foreach ($inp in @($r.GetInputList.inputs)) {
-            $nome = [string]$inp.inputName
-            $rv = Obs-Pedidos @(
-                @{ tipo = 'GetInputVolume'; dados = @{ inputName = $nome } },
-                @{ tipo = 'GetInputMute'; dados = @{ inputName = $nome } }
-            )
-            if ($rv.__erro) { break }
-            if ($null -ne $rv.GetInputVolume) {
-                $entradas += @{ nome = $nome
-                    volume = [double]$rv.GetInputVolume.inputVolumeMul
-                    mudo = [bool]$rv.GetInputMute.inputMuted }
+        $rv = Obs-Pedidos $pedidosVol
+        if (-not $rv.__erro) {
+            foreach ($nome in $nomes) {
+                $vol = $rv[('vol|' + $nome)]; $mut = $rv[('mudo|' + $nome)]
+                if ($null -ne $vol) {
+                    $entradas += @{ nome = $nome
+                        volume = [double]$vol.inputVolumeMul
+                        mudo = [bool]($mut -and $mut.inputMuted) }
+                }
+                if ($entradas.Count -ge 3) { break }
             }
         }
     }
@@ -1505,8 +1506,15 @@ function Executar-Obs($Dados) {
     } else {
         return @{ ok = $false; mensagem = 'acao desconhecida' }
     }
-    $script:ObsCache = $null
-    if ($r.__erro) { return @{ ok = $false; mensagem = 'OBS nao respondeu' } }
+    if ($r.__erro) { return @{ ok = $false; mensagem = 'OBS nao respondeu, tenta de novo' } }
+    # Remenda o cache com o que acabou de mudar: proxima leitura do tablet
+    # nao reconecta no OBS so pra confirmar o proprio toque.
+    if ($script:ObsCache -and $script:ObsCache.conectado) {
+        if ($acao -eq 'cena') { $script:ObsCache.cenaAtual = $cena }
+        elseif ($acao -eq 'volume') { $entrada.volume = $nivel }
+        elseif ($acao -eq 'mudo') { $entrada.mudo = [bool]$Dados.mudo }
+        $script:ObsCacheQuando = Get-Date
+    }
     return @{ ok = $true; mensagem = 'ok' }
 }
 

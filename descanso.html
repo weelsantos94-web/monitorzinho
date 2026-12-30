@@ -115,6 +115,12 @@ body.tema-streamer #trilho button.ativo{border-color:#9146ff;background:rgba(145
 .betaCard small{display:block;font-size:13px;opacity:.65;margin-top:6px}
 #beta.semTrilho{padding:26px 44px}
 #beta.etsFull{padding:0;background:#140c04}
+#beta.streamerFull{padding:0;background:#160b2e}
+#beta.streamerFull #betaGrade{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}
+.stCena{display:block;width:100%;height:88px;margin:0 0 12px;background:rgba(145,70,255,.18);border:3px solid #9146ff;border-radius:18px;color:#fff;font-size:29px;font-weight:800;text-align:left;padding:0 22px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stCena.atual{background:#9146ff}
+.stVol{width:76px;height:72px;border:0;border-radius:16px;background:rgba(255,255,255,.16);color:#fff;font-size:36px;font-weight:800}
+.stMute{width:112px;height:72px;border:0;border-radius:16px;color:#fff;font-size:21px;font-weight:800}
 #beta.etsFull #betaGrade{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}
 
 .gauges{display:-webkit-flex;display:flex;-webkit-justify-content:space-around;justify-content:space-around;margin-top:10px}
@@ -969,55 +975,111 @@ function desenharSoulframe(){
  for(i=0;i<cs.length;i++)(function(b){function a(e){e.stopPropagation();ultimoToque=Date.now();var j=+b.getAttribute('data-i');itens[j].feito=!itens[j].feito;salvar();}b.addEventListener('touchend',a);b.addEventListener('click',a);})(cs[i]);
  for(i=0;i<ds.length;i++)(function(b){function a(e){e.stopPropagation();ultimoToque=Date.now();itens.splice(+b.getAttribute('data-i'),1);salvar();}b.addEventListener('touchend',a);b.addEventListener('click',a);})(ds[i]);
 }
+var streamerBuscando=false, streamerUltimoObs='', streamerUltimoFeed='';
+function stEsc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function stLigar(b,fn){
+ var ultimo=0;
+ function agir(e){e.stopPropagation();if(e.preventDefault)e.preventDefault();
+  var agora=Date.now();if(agora-ultimo<800)return;ultimo=agora;ultimoToque=agora;fn();}
+ b.addEventListener('touchend',agir);b.addEventListener('click',agir);
+}
 function desenharStreamer(){
- tema('streamer');
- telaGenerica('MODO STREAMER','<div style="height:545px;overflow:hidden">'+
- '<div id="obsChips" style="height:44px;overflow:hidden"><span class="chip">OBS: conferindo…</span></div>'+
- '<div style="float:left;width:34%;height:490px;overflow:hidden"><div style="font-size:24px;font-weight:800;color:#bf94ff;margin-bottom:10px">CENAS</div><div id="obsCenas"></div></div>'+
- '<div style="float:right;width:63%;height:490px;overflow:hidden"><div style="font-size:24px;font-weight:800;color:#bf94ff;margin-bottom:10px">MIXER OBS</div><div id="obsMixer" style="height:190px;overflow:hidden"></div>'+
- '<div style="font-size:24px;font-weight:800;color:#bf94ff;margin:8px 0">FEED DAS LIVES</div><div id="feedEventos" style="height:220px;overflow:hidden;font-size:23px"></div></div></div>');
+ tema('streamer');trilhoMostrar(false);
+ // Tela cheia igual ETS (v9.63): sem trilho, so fechar. Desenho fixo
+ // 1232x748 escalado pro viewport real (7" 1280x800, CSS menor):
+ // nada rola, nada sobrepoe, botao grande com respiro entre eles.
+ var b=document.getElementById('beta');b.className='semTrilho streamerFull';
+ document.getElementById('betaTitulo').style.display='none';
+ document.getElementById('betaSub').style.display='none';
+ streamerUltimoObs='';streamerUltimoFeed='';
+ document.getElementById('betaGrade').innerHTML=
+ '<div id="stEscala" style="width:1232px;height:748px;overflow:hidden;position:absolute;left:50%;top:50%;margin-left:-616px;margin-top:-374px;-webkit-transform-origin:50% 50%;transform-origin:50% 50%;padding:22px 26px;box-sizing:border-box">'+
+  '<div style="height:66px;overflow:hidden">'+
+   '<span style="font-size:38px;font-weight:800;letter-spacing:2px;color:#bf94ff;vertical-align:middle">STREAMER</span>'+
+   '<span id="obsChips" style="margin-left:26px;vertical-align:middle"><span class="chip">OBS: conferindo…</span></span>'+
+   '<button id="stFechar" style="float:right;width:72px;height:60px;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.30);border-radius:16px;color:#fff;font-size:30px;font-weight:800">✕</button>'+
+  '</div>'+
+  '<div style="clear:both;overflow:hidden;margin-top:14px">'+
+   '<div style="float:left;width:452px;box-sizing:border-box">'+
+    '<div style="font-size:25px;font-weight:800;letter-spacing:2px;color:#bf94ff;height:36px">CENAS</div>'+
+    '<div id="obsCenas" style="height:588px;overflow:hidden"></div>'+
+   '</div>'+
+   '<div style="float:right;width:700px;box-sizing:border-box">'+
+    '<div style="font-size:25px;font-weight:800;letter-spacing:2px;color:#bf94ff;height:36px">MIXER OBS</div>'+
+    '<div id="obsMixer" style="height:324px;overflow:hidden"></div>'+
+    '<div style="font-size:25px;font-weight:800;letter-spacing:2px;color:#bf94ff;height:36px;margin-top:10px">FEED DAS LIVES</div>'+
+    '<div id="feedEventos" style="height:182px;overflow:hidden;font-size:23px"></div>'+
+   '</div>'+
+  '</div>'+
+ '</div>';
+ var esc=Math.min(window.innerWidth/1232,window.innerHeight/748);
+ var caixa=document.getElementById('stEscala');
+ if(caixa){caixa.style.webkitTransform='scale('+esc+')';caixa.style.transform='scale('+esc+')';}
+ stLigar(document.getElementById('stFechar'),function(){
+  document.getElementById('beta').className='';
+  document.getElementById('betaTitulo').style.display='';
+  document.getElementById('betaSub').style.display='';
+  mostrarMenuTelas();});
  atualizarStreamer();
 }
+function stAcao(dados){
+ postJson('api/obs',dados,function(r){
+  streamerUltimoObs='';
+  if(!r||!r.ok){var c=document.getElementById('obsChips');
+   if(c)c.innerHTML='<span class="chip" style="background:#ff3355">'+stEsc((r&&r.mensagem)||'sem resposta do notebook')+'</span>';}
+  setTimeout(atualizarStreamer,500);});
+}
 function atualizarStreamer(){
- if(telaAtual!=='streamer')return;
+ if(telaAtual!=='streamer'||streamerBuscando)return;
+ streamerBuscando=true;
  pedir('api/obs',function(r){
+  streamerBuscando=false;
   var chips=document.getElementById('obsChips');if(!chips||telaAtual!=='streamer')return;
+  var chave=JSON.stringify(r||null);
+  if(chave===streamerUltimoObs)return; // nao recria botao embaixo do dedo
+  streamerUltimoObs=chave;
   if(!r||!r.conectado){
    chips.innerHTML='<span class="chip" style="background:#ff3355">OBS '+(r&&r.estado==='senha'?'pedindo senha':'fechado/sem websocket')+'</span>';
-   document.getElementById('obsCenas').innerHTML='<div style="font-size:24px;line-height:1.45;opacity:.9">'+((r&&r.mensagem)||'Abre o OBS e liga Ferramentas → Configurações do servidor WebSocket (porta 4455). Se tiver senha, coloca no obs.json local.')+'</div>';
-   document.getElementById('obsMixer').innerHTML='';
-  }else{
-   chips.innerHTML='<span class="chip" style="background:'+(r.stream?'#ff3355':'rgba(255,255,255,.12)')+'">'+(r.stream?'● AO VIVO':'offline')+'</span>'+
-    '<span class="chip">'+(r.gravando?'● gravando':'sem gravar')+'</span><span class="chip">cena: '+r.cenaAtual+'</span>';
-   document.getElementById('obsCenas').innerHTML=(r.cenas||[]).slice(0,6).map(function(c){
-    return '<button class="cenaBtn'+(c===r.cenaAtual?' atual':'')+'" data-cena="'+c.replace(/"/g,'&quot;')+'">'+c+'</button>';}).join('');
-   document.getElementById('obsMixer').innerHTML=(r.entradas||[]).slice(0,3).map(function(en){
-    var pct=Math.round((en.volume||0)*100);
-    return '<div style="height:58px;background:rgba(255,255,255,.07);border-radius:14px;margin-bottom:8px;padding:7px 12px;box-sizing:border-box;overflow:hidden">'+
-    '<div style="float:left;width:190px;font-size:23px;font-weight:700;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+en.nome+'</div>'+
-    '<button class="obsVol" data-nome="'+en.nome.replace(/"/g,'&quot;')+'" data-d="-0.1" style="float:left;width:52px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:28px">−</button>'+
-    '<div style="float:left;width:180px;height:20px;margin:12px 10px 0;background:rgba(255,255,255,.16);border-radius:10px;overflow:hidden"><div style="height:20px;width:'+pct+'%;background:'+(en.mudo?'#666':'#9146ff')+'"></div></div>'+
-    '<button class="obsVol" data-nome="'+en.nome.replace(/"/g,'&quot;')+'" data-d="0.1" style="float:left;width:52px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:28px">+</button>'+
-    '<button class="obsMute" data-nome="'+en.nome.replace(/"/g,'&quot;')+'" data-mudo="'+(en.mudo?'1':'0')+'" style="float:right;width:84px;height:44px;border:0;border-radius:12px;background:'+(en.mudo?'#ff3355':'rgba(255,255,255,.14)')+';color:#fff;font-size:19px;font-weight:700">'+(en.mudo?'MUDO':'MUTE')+'</button></div>';}).join('')||'<div style="font-size:23px;opacity:.75">sem entradas de áudio</div>';
-   var bs=document.getElementsByClassName('cenaBtn'),i;
-   for(i=0;i<bs.length;i++)(function(b){function a(e){e.stopPropagation();ultimoToque=Date.now();postJson('api/obs',{acao:'cena',cena:b.getAttribute('data-cena')},function(){atualizarStreamer();});}b.addEventListener('touchend',a);b.addEventListener('click',a);})(bs[i]);
-   bs=document.getElementsByClassName('obsVol');
-   for(i=0;i<bs.length;i++)(function(b){function a(e){e.stopPropagation();ultimoToque=Date.now();postJson('api/obs',{acao:'volume',nome:b.getAttribute('data-nome'),delta:parseFloat(b.getAttribute('data-d'))},function(){atualizarStreamer();});}b.addEventListener('touchend',a);b.addEventListener('click',a);})(bs[i]);
-   bs=document.getElementsByClassName('obsMute');
-   for(i=0;i<bs.length;i++)(function(b){function a(e){e.stopPropagation();ultimoToque=Date.now();postJson('api/obs',{acao:'mudo',nome:b.getAttribute('data-nome'),mudo:b.getAttribute('data-mudo')!=='1'},function(){atualizarStreamer();});}b.addEventListener('touchend',a);b.addEventListener('click',a);})(bs[i]);
+   document.getElementById('obsCenas').innerHTML='<div style="font-size:26px;line-height:1.5;opacity:.92;padding-top:10px">'+stEsc((r&&r.mensagem)||'Abre o OBS e liga Ferramentas, Configurações do servidor WebSocket, porta 4455. Se tiver senha, coloca no obs.json local.')+'</div>';
+   document.getElementById('obsMixer').innerHTML='<div style="font-size:24px;opacity:.75;padding-top:10px">mixer aparece quando o OBS conectar</div>';
+   return;
   }
+  chips.innerHTML='<span class="chip" style="background:'+(r.stream?'#ff3355':'rgba(255,255,255,.12)')+'">'+(r.stream?'● AO VIVO':'offline')+'</span>'+
+   '<span class="chip">'+(r.gravando?'● gravando':'sem gravar')+'</span>';
+  document.getElementById('obsCenas').innerHTML=(r.cenas||[]).slice(0,6).map(function(c){
+   return '<button class="stCena'+(c===r.cenaAtual?' atual':'')+'" data-cena="'+stEsc(c)+'">'+stEsc(c)+'</button>';}).join('')||
+   '<div style="font-size:24px;opacity:.75">sem cenas no OBS</div>';
+  document.getElementById('obsMixer').innerHTML=(r.entradas||[]).slice(0,3).map(function(en){
+   var pct=Math.max(0,Math.min(100,Math.round((en.volume||0)*100)));
+   return '<div style="height:100px;background:rgba(255,255,255,.07);border-radius:18px;margin-bottom:12px;padding:12px 14px;box-sizing:border-box;overflow:hidden">'+
+   '<div style="float:left;width:168px;font-size:24px;font-weight:800;line-height:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+stEsc(en.nome)+'</div>'+
+   '<button class="stVol obsVol" data-nome="'+stEsc(en.nome)+'" data-d="-0.1" style="float:left">−</button>'+
+   '<div style="float:left;width:176px;height:24px;margin:24px 12px 0;background:rgba(255,255,255,.16);border-radius:12px;overflow:hidden"><div style="height:24px;width:'+pct+'%;background:'+(en.mudo?'#666':'#9146ff')+'"></div></div>'+
+   '<button class="stVol obsVol" data-nome="'+stEsc(en.nome)+'" data-d="0.1" style="float:left">+</button>'+
+   '<button class="stMute obsMute" data-nome="'+stEsc(en.nome)+'" data-mudo="'+(en.mudo?'1':'0')+'" style="float:right;background:'+(en.mudo?'#ff3355':'rgba(255,255,255,.16)')+'">'+(en.mudo?'MUDO':'MUTE')+'</button></div>';}).join('')||
+   '<div style="font-size:24px;opacity:.75">sem entradas de áudio</div>';
+  var bs=document.getElementsByClassName('stCena'),i;
+  for(i=0;i<bs.length;i++)(function(bt){stLigar(bt,function(){stAcao({acao:'cena',cena:bt.getAttribute('data-cena')});});})(bs[i]);
+  bs=document.getElementsByClassName('obsVol');
+  for(i=0;i<bs.length;i++)(function(bt){stLigar(bt,function(){stAcao({acao:'volume',nome:bt.getAttribute('data-nome'),delta:parseFloat(bt.getAttribute('data-d'))});});})(bs[i]);
+  bs=document.getElementsByClassName('obsMute');
+  for(i=0;i<bs.length;i++)(function(bt){stLigar(bt,function(){stAcao({acao:'mudo',nome:bt.getAttribute('data-nome'),mudo:bt.getAttribute('data-mudo')!=='1'});});})(bs[i]);
  });
  pedir('api/eventos',function(r){
   var f=document.getElementById('feedEventos');if(!f||telaAtual!=='streamer')return;
+  var chave=JSON.stringify(r||null);
+  if(chave===streamerUltimoFeed)return;
+  streamerUltimoFeed=chave;
   var st=(r&&r.plataformas)||{};
   var chipsPlat=['twitch','youtube','tiktok','egame'].map(function(k){var v=st[k]||{};
-   return '<span class="chip">'+k+': '+(v.estado||'sem leitura')+(v.espectadores!=null?' · '+v.espectadores:'')+'</span>';}).join('');
-  var evs=((r&&r.eventos)||[]).slice(-6).reverse().map(function(ev){
-   return '<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.10)"><b style="color:#bf94ff">'+ev.plataforma+'</b> '+ev.texto+'</div>';}).join('');
-  f.innerHTML='<div>'+chipsPlat+'</div>'+(evs||'<div style="opacity:.75;padding-top:14px">nenhum evento ainda — subs, raids e bits da Twitch aparecem aqui</div>');
+   return '<span class="chip" style="font-size:19px;padding:5px 12px">'+k+': '+stEsc(v.estado||'sem leitura')+(v.espectadores!=null?' · '+v.espectadores:'')+'</span>';}).join('');
+  var evs=((r&&r.eventos)||[]).slice(-3).reverse().map(function(ev){
+   return '<div style="height:40px;line-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid rgba(255,255,255,.10)"><b style="color:#bf94ff">'+stEsc(ev.plataforma)+'</b> '+stEsc(ev.texto)+'</div>';}).join('');
+  f.innerHTML='<div style="height:42px;overflow:hidden">'+chipsPlat+'</div>'+(evs||'<div style="opacity:.75;padding-top:12px">nenhum evento ainda — subs, raids e bits da Twitch aparecem aqui</div>');
  });
 }
-setInterval(atualizarStreamer,5000);
+setInterval(atualizarStreamer,10000);
+
 
 
 function mostrarBeta(t){
@@ -1025,7 +1087,7 @@ function mostrarBeta(t){
  telaAtual=t.id; ultimoToque=Date.now();
  var standby=STANDBY.indexOf(t.id)>=0;
  tema(t.id==='streamer'?'streamer':(t.id==='gaming'?'gaming':'standby'));
- trilhoMostrar(!standby,t.id); document.getElementById('beta').className=standby?'semTrilho':'';
+ trilhoMostrar(!standby&&t.id!=='streamer',t.id); document.getElementById('beta').className=standby?'semTrilho':'';
  document.getElementById('betaGrade').innerHTML='';
  if(t.id==='stats')desenharStats();
  if(t.id==='mucia')desenharMucia();
