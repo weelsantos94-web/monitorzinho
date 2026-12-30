@@ -1226,6 +1226,10 @@ function Ler-TelemetriaEts {
             $resultado = @{
                 ativo = $true; foco = $foco; jogoRodando = $true; pausado = ($b[4] -ne 0)
                 velocidadeKmh = [Math]::Round((& $f 948) * 3.6, 1)
+                # speedLimit (truck_f, offset 1068 no header rev12): limite
+                # da via em m/s. 0/NaN/fora da faixa = sem limite publicado
+                # (fora de estrada, cidade sem placa): null, tela mostra --.
+                limiteKmh = $( $lim = & $f 1068; if ([float]::IsNaN($lim) -or [float]::IsInfinity($lim) -or $lim -le 0 -or $lim -gt 55) { $null } else { [Math]::Round($lim * 3.6, 0) } )
                 rpm = [Math]::Round((& $f 952), 0); rpmMax = [Math]::Round((& $f 740), 0)
                 marcha = [BitConverter]::ToInt32($b, 508)
                 combustivel = [Math]::Round((& $f 1000), 1); combustivelCap = [Math]::Round((& $f 704), 1)
